@@ -1,153 +1,42 @@
 import { formatDividend } from "@/lib/format";
+import { resumoDividendos } from "@/lib/fund-calcs";
 import { Dividendo } from "../types/dividendo";
 
-
 interface Props {
-
-dividendos: Dividendo[];
-
+  dividendos: Dividendo[];
+  /** Hoje em Brasília (AAAA-MM-DD), calculado uma vez na página. */
+  hoje: string;
 }
 
-
-export function DividendSummary({
-dividendos
-}:Props){
-
-
-const hoje =
-new Date();
-
-
-const limite =
-new Date();
-
-limite.setFullYear(
-hoje.getFullYear() - 1
-);
-
-
-
-const ultimos12Meses =
-
-dividendos.filter(
-(dividendo)=>
-new Date(
-dividendo.data_pagamento
-) >= limite
-);
-
-
-
-const total =
-
-ultimos12Meses.reduce(
-
-(soma,dividendo)=>
-
-soma + dividendo.valor,
-
-0
-
-);
-
-
-
-const media =
-
-ultimos12Meses.length > 0
-
-?
-
-total / ultimos12Meses.length
-
-:
-
-0;
-
-
-
-const ultimo =
-
-dividendos[0];
-
-
-
-return (
-
-<section className="mt-10">
-
-
-<h2 className="text-2xl font-bold">
-
-Resumo de dividendos
-
-</h2>
-
-
-
-<div className="mt-5 grid gap-4 md:grid-cols-3">
-
-
-
-<div className="rounded-xl border p-5">
-
-<p className="text-gray-500">
-
-Último dividendo
-
-</p>
-
-<p className="mt-2 text-2xl font-bold">
-
-R$ {ultimo ? formatDividend(ultimo.valor) : "0,00"}
-
-</p>
-
-</div>
-
-
-
-<div className="rounded-xl border p-5">
-
-<p className="text-gray-500">
-
-Média últimos 12 meses
-
-</p>
-
-<p className="mt-2 text-2xl font-bold">
-
-R$ {formatDividend(media)}
-
-</p>
-
-</div>
-
-
-
-<div className="rounded-xl border p-5">
-
-<p className="text-gray-500">
-
-Pagamentos últimos 12 meses
-
-</p>
-
-<p className="mt-2 text-2xl font-bold">
-
-{ultimos12Meses.length}
-
-</p>
-
-</div>
-
-
-
-</div>
-
-
-</section>
-
-)
-
+// Usa todos os dividendos do fundo, filtrados por data (últimos 12 meses, só pagos),
+// com a mesma regra do DY 12 meses da rota de indicadores.
+export function DividendSummary({ dividendos, hoje }: Props) {
+  const resumo = resumoDividendos(dividendos, hoje);
+
+  return (
+    <section className="mt-10">
+      <h2 className="text-2xl font-bold">Resumo de dividendos</h2>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="rounded-xl border p-5">
+          <p className="text-gray-500">Último dividendo pago</p>
+          <p className="mt-2 text-2xl font-bold">
+            {resumo.ultimo ? `R$ ${formatDividend(resumo.ultimo.valor)}` : "--"}
+          </p>
+        </div>
+
+        <div className="rounded-xl border p-5">
+          <p className="text-gray-500">Média por pagamento (12 meses)</p>
+          <p className="mt-2 text-2xl font-bold">
+            {resumo.pagamentos12m > 0 ? `R$ ${formatDividend(resumo.media12m)}` : "--"}
+          </p>
+        </div>
+
+        <div className="rounded-xl border p-5">
+          <p className="text-gray-500">Pagamentos nos últimos 12 meses</p>
+          <p className="mt-2 text-2xl font-bold">{resumo.pagamentos12m}</p>
+        </div>
+      </div>
+    </section>
+  );
 }

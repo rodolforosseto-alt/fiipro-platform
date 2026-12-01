@@ -1,104 +1,28 @@
 import { Dividendo } from "@/features/dividendos/types/dividendo";
-
-import { MetricCard } 
-from "@/components/finance/MetricCard";
-
+import { MetricCard } from "@/components/finance/MetricCard";
 import { formatPercent } from "@/lib/format";
+import { resumoDividendos } from "@/lib/fund-calcs";
 
 interface Props {
-
-cotacao:number;
-
-dividendos:Dividendo[];
-
-dy12m?:number | null;
-
+  cotacao: number;
+  dividendos: Dividendo[];
+  dy12m?: number | null;
+  hoje: string;
 }
 
+export function FundYield({ cotacao, dividendos, dy12m, hoje }: Props) {
+  // O valor oficial é o dy_12m da rota de indicadores; o cálculo local é só reserva
+  // para fundos que ainda não passaram por ela. As duas contas usam a mesma regra.
+  const resumo = resumoDividendos(dividendos, hoje);
+  const dyLocal = cotacao > 0 ? (resumo.total12m / cotacao) * 100 : null;
 
-export function FundYield({
-cotacao,
-dividendos,
-dy12m
-}:Props){
-
-
-const hoje =
-new Date();
-
-
-const limite =
-new Date();
-
-limite.setFullYear(
-hoje.getFullYear() - 1
-);
-
-
-
-const dividendos12Meses =
-
-dividendos.filter(
-
-(dividendo)=>
-
-new Date(
-dividendo.data_pagamento
-) >= limite
-
-);
-
-
-
-const totalDividendos =
-
-dividendos12Meses.reduce(
-
-(soma,item)=>
-
-soma + item.valor,
-
-0
-
-);
-
-
-
-const dy =
-
-cotacao > 0
-
-?
-
-(totalDividendos / cotacao) * 100
-
-:
-
-0;
-
-
-
-return (
-
-<section className="mt-10">
-
-<MetricCard
-
-title="Dividend Yield últimos 12 meses"
-
-value={formatPercent(dy12m ?? dy)}
-
-description={
-dy12m != null
-?
-"Soma dos dividendos pagos nos últimos 12 meses dividida pela cotação."
-:
-`Baseado em ${dividendos12Meses.length} pagamentos nos últimos 12 meses.`
-}
-
-/>
-
-</section>
-
-)
+  return (
+    <section className="mt-10">
+      <MetricCard
+        title="Dividend Yield últimos 12 meses"
+        value={formatPercent(dy12m ?? dyLocal)}
+        description={`Soma dos dividendos pagos nos últimos 12 meses (${resumo.pagamentos12m} pagamentos) dividida pela cotação.`}
+      />
+    </section>
+  );
 }
