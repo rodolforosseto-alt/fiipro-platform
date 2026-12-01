@@ -63,4 +63,9 @@ export interface Fundo {
 
   indicadores_atualizados_em?:string | null;
 
+  // Liquidez (migration 202612010001), calculada pela rota de cotações.
+  liquidez_media_diaria?:number | null;
+
+  liquidez_dias?:number | null;
+
 }

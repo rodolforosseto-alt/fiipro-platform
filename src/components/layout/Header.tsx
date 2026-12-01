@@ -8,6 +8,7 @@ import Link from "next/link";
 const links = [
   { href: "/", label: "Início" },
   { href: "/fundos", label: "Fundos" },
+  { href: "/rankings", label: "Rankings" },
   { href: "/calculadora", label: "Calculadora" },
   { href: "/contato", label: "Contato" },
 ];
