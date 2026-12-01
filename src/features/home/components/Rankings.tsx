@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
 import { formatDecimal, formatPercent } from "@/lib/format";
 import { Fundo } from "@/features/fundos/types/fundo";
+import { alertasDoFundo } from "@/lib/fund-calcs";
 
 
 // Para o ranking não ser dominado por fundos minúsculos ou em liquidação,
@@ -127,8 +128,10 @@ export function Rankings({
 fundos
 }:Props){
 
+// Fundos com indicadores fora do comum (DY 12m acima de 25% ou P/VP abaixo de 0,30) ficam de fora:
+// costumam ser evento não ajustado nos dados ou fundo em dificuldade, e não ponto de partida para iniciante.
 const elegiveis = fundos.filter(
-(f)=> (f.numero_cotistas ?? 0) >= MIN_COTISTAS
+(f)=> (f.numero_cotistas ?? 0) >= MIN_COTISTAS && alertasDoFundo(f).length === 0
 );
 
 
@@ -172,7 +175,8 @@ Rankings do dia
 <p className="mt-3 max-w-2xl text-muted">
 
 Pontos de partida para estudar. Consideram apenas fundos com
-mais de 10 mil cotistas e não são recomendação de investimento.
+mais de 10 mil cotistas, deixam de fora indicadores fora do comum
+(DY acima de 25% ou P/VP abaixo de 0,30) e não são recomendação de investimento.
 
 </p>
 

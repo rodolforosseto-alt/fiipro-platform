@@ -1,168 +1,79 @@
-import { getFundoByTicker } from "@/features/fundos/services/fundos.service";
-
-import {
-  getDividendosByFundo,
-  getLatestDividendosByFundo
-}
-from "@/features/dividendos/services/dividendos.service";
-
-import { FundHeader } from "@/features/fundos/components/FundHeader";
-
-import { FundActions } from "@/features/fundos/components/FundActions";
-
 import { notFound } from "next/navigation";
 
-import { MetricCard } from "@/components/finance/MetricCard";
+import { getFundoByTicker } from "@/features/fundos/services/fundos.service";
+import { getDividendosByFundo } from "@/features/dividendos/services/dividendos.service";
+import { getCotacoesByFundo } from "@/features/cotacoes/services/cotacoes.service";
+import { registrarAcessoFundo } from "@/features/analytics/services/access.service";
 
+import { FundHeader } from "@/features/fundos/components/FundHeader";
+import { FundActions } from "@/features/fundos/components/FundActions";
 import { FundInformation } from "@/features/fundos/components/FundInformation";
+import { FundOverview } from "@/features/fundos/components/FundOverview";
+import { FundIndicators } from "@/features/fundos/components/FundIndicators";
+import { FundDividendSection } from "@/features/fundos/components/FundDividendSection";
+import { FundMarketSection } from "@/features/fundos/components/FundMarketSection";
+import { FundDataAlert } from "@/features/fundos/components/FundDataAlert";
 
-import { FundDividendAverage }
-from "@/features/fundos/components/FundDividendAverage";
-
-import { getCotacoesByFundo }
-from "@/features/cotacoes/services/cotacoes.service";
-
-import { FundOverview }
-from "@/features/fundos/components/FundOverview";
-
-import { FundIndicators }
-from "@/features/fundos/components/FundIndicators";
-
-
-import { FundDividendSection }
-from "@/features/fundos/components/FundDividendSection";
-
-
-import { FundMarketSection }
-from "@/features/fundos/components/FundMarketSection";
-
-import { registrarAcessoFundo }
-from "@/features/analytics/services/access.service";
+import { alertasDoFundo, hojeBrasilia } from "@/lib/fund-calcs";
 
 interface Props {
-
-params: Promise<{
-ticker:string;
-}>
-
+  params: Promise<{
+    ticker: string;
+  }>;
 }
 
+export default async function FundoPage({ params }: Props) {
+  const { ticker } = await params;
 
-export default async function FundoPage({
-params
-}:Props){
+  const fundo = await getFundoByTicker(ticker);
 
+  if (!fundo) {
+    notFound();
+  }
 
-const {ticker}=await params;
+  // Todos os dividendos (não só os 10 últimos): resumo, DY e retorno total filtram por data.
+  const [, dividendos, cotacoes] = await Promise.all([
+    registrarAcessoFundo(fundo.id, fundo.ticker),
+    getDividendosByFundo(fundo.id),
+    getCotacoesByFundo(fundo.id),
+  ]);
 
+  // Uma única "data de hoje" (Brasília) para todos os cálculos da página.
+  const hoje = hojeBrasilia();
 
-const fundo =
-await getFundoByTicker(ticker);
+  return (
+    <div className="mx-auto w-full max-w-6xl px-6 py-10">
+      <FundHeader ticker={fundo.ticker} nome={fundo.nome} segmento={fundo.segmento} />
 
-if (!fundo) {
-  notFound();
-}
+      <FundDataAlert alertas={alertasDoFundo(fundo)} />
 
-await registrarAcessoFundo(
-fundo.id,
-fundo.ticker
-);
+      <FundOverview
+        cotacao={fundo.cotacao}
+        dividendo={fundo.ultimo_dividendo}
+        dy={fundo.dy_mensal}
+        dy12m={fundo.dy_12m}
+        dividendos={dividendos}
+        cotacoes={cotacoes}
+        hoje={hoje}
+      />
 
-const dividendos =
-await getLatestDividendosByFundo(
-fundo.id);
+      <FundIndicators fundo={fundo} />
 
-const cotacoes =
-await getCotacoesByFundo(fundo.id);
+      <FundDividendSection dividendos={dividendos} hoje={hoje} />
 
-return (
+      <FundMarketSection cotacoes={cotacoes} hoje={hoje} />
 
-<main className="mx-auto w-full max-w-6xl px-6 py-10">
+      <FundInformation
+        gestor={fundo.gestor}
+        descricao={fundo.descricao}
+        patrimonio={fundo.patrimonio}
+        numero_cotistas={fundo.numero_cotistas}
+        tipo_fundo={fundo.tipo_fundo}
+        tipo_gestao={fundo.tipo_gestao}
+        administrador={fundo.administrador}
+      />
 
-
-<FundHeader
-
-ticker={fundo.ticker}
-
-nome={fundo.nome}
-
-segmento={fundo.segmento}
-
-/>
-
-
-
-<FundOverview
-
-cotacao={fundo.cotacao}
-
-dividendo={fundo.ultimo_dividendo}
-
-dy={fundo.dy_mensal}
-
-dy12m={fundo.dy_12m}
-
-dividendos={dividendos}
-
-cotacoes={cotacoes}
-
-/>
-
-
-
-<FundIndicators
-
-fundo={fundo}
-
-/>
-
-
-
-<FundDividendSection
-
-dividendos={dividendos}
-
-/>
-
-
-
-<FundMarketSection
-
-cotacoes={cotacoes}
-
-/>
-
-
-
-<FundInformation
-
-gestor={fundo.gestor}
-
-descricao={fundo.descricao}
-
-patrimonio={fundo.patrimonio}
-
-numero_cotistas={fundo.numero_cotistas}
-
-tipo_fundo={fundo.tipo_fundo}
-
-tipo_gestao={fundo.tipo_gestao}
-
-administrador={fundo.administrador}
-
-/>
-
-
-
-<FundActions
-
-ticker={fundo.ticker}
-
-/>
-
-
-</main>
-
-)
-
+      <FundActions ticker={fundo.ticker} />
+    </div>
+  );
 }

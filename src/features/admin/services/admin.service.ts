@@ -247,7 +247,7 @@ const supabase = getSupabaseAdmin();
 
 const { data, error } = await supabase
 .from("fundos")
-.select("id,ticker,nome,segmento,ativo")
+.select("id,ticker,nome,segmento,ativo,dy_12m,pvp,numero_cotistas")
 .order("ticker");
 
 if(error){
@@ -264,6 +264,9 @@ ticker:string;
 nome:string;
 segmento:string | null;
 ativo:boolean | null;
+dy_12m:number | null;
+pvp:number | null;
+numero_cotistas:number | null;
 }>;
 
 }

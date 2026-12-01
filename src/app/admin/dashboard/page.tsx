@@ -31,6 +31,9 @@ from "@/features/admin/components/FundosAtivosPanel";
 import { FeedbackList }
 from "@/features/admin/components/FeedbackList";
 
+import { FundosParaRevisar }
+from "@/features/admin/components/FundosParaRevisar";
+
 import { AdminSectionTitle }
 from "@/features/admin/components/AdminSectionTitle";
 
@@ -187,6 +190,25 @@ fundos={fundosAdmin}
 
 </section>
 
+
+
+<section className="mt-10">
+
+<AdminSectionTitle
+
+title="Dados para revisar"
+
+description="Fundos ativos com indicadores fora do comum. Ficam fora dos rankings da home e mostram um aviso na página."
+
+/>
+
+<FundosParaRevisar
+
+fundos={fundosAdmin}
+
+/>
+
+</section>
 
 
 <section className="mt-10">

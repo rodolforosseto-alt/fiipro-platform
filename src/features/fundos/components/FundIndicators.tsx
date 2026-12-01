@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/Card";
 import { MetricCard } from "@/components/finance/MetricCard";
 import { formatDateBR, formatDecimal, formatPercent } from "@/lib/format";
 import { Fundo } from "../types/fundo";
+import { normalizarComposicao } from "@/lib/fund-calcs";
 
 const COMPOSITION_LABELS: Record<string, string> = {
   real_estate_leased_pct: "Imóveis locados",
@@ -33,10 +34,13 @@ export function FundIndicators({ fundo }: Props) {
 
   const referencia = formatDateBR(fundo.indicadores_referencia);
 
-  const composition = Object.entries(fundo.composicao_ativos ?? {})
+  const compositionRaw = Object.entries(fundo.composicao_ativos ?? {})
     .map(([key, value]) => ({ key, label: COMPOSITION_LABELS[key] ?? key, value: Number(value) }))
     .filter((item) => Number.isFinite(item.value) && item.value > 0)
     .sort((a, b) => b.value - a.value);
+  // O informe às vezes soma mais de 100% (percentuais de bases diferentes): reescala e avisa.
+  const normalized = normalizarComposicao(compositionRaw);
+  const composition = normalized.itens;
 
   const hasProperties =
     fundo.vacancia_pct != null ||
@@ -103,6 +107,11 @@ export function FundIndicators({ fundo }: Props) {
               ))}
             </div>
 
+            {normalized.ajustada && (
+              <p className="mt-4 text-xs text-gray-500">
+                O informe soma {formatPercent(normalized.somaOriginal)}; os percentuais foram ajustados para somar 100%.
+              </p>
+            )}
             <p className="mt-4 text-xs text-gray-500">
               Fonte: informe mensal enviado à CVM (referência {referencia}). Os dados podem ter defasagem de semanas.
             </p>
