@@ -41,6 +41,13 @@ Fundos
 </Link>
 
 
+<Link href="/rankings" className="hover:text-brand">
+
+Rankings
+
+</Link>
+
+
 <Link href="/calculadora" className="hover:text-brand">
 
 Calculadora

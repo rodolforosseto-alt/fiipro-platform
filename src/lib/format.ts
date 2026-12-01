@@ -45,3 +45,10 @@ export function formatDateBR(iso: string | null | undefined, fallback = "--"): s
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
+
+/** Formata o valor de um ranking conforme o tipo (percentual, decimal ou dinheiro compacto). */
+export function formatRankingValue(value: number | null | undefined, formato: "percent" | "decimal" | "money"): string {
+  if (formato === "percent") return formatPercent(value);
+  if (formato === "decimal") return formatDecimal(value);
+  return formatCompactMoney(value, "--");
+}
