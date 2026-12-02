@@ -1,3 +1,4 @@
+import { UpcomingDividendo } from "../types/upcoming-dividendo";
 import { supabase } from "@/lib/supabase";
 
 export async function getLatestDividendosByFundo(
@@ -86,15 +87,20 @@ export async function getUpcomingDividendos() {
 
     .select(`
       id,
+      data_corte,
       data_pagamento,
       valor,
-      fundos (
+      fundos!inner (
         ticker,
-        nome
+        nome,
+        ativo
       )
     `)
 
     .gte("data_pagamento", today)
+
+    // Fundo desativado some do site
+    .eq("fundos.ativo", true)
 
     .order("data_pagamento", {
       ascending: true
@@ -146,9 +152,10 @@ export async function getUpcomingDividendos() {
   }
 
 
-  // Retorna os seis próximos fundos
+  // Retorna o próximo pagamento de cada fundo, em ordem de data.
+  // A home mostra os primeiros e o botão "Ver todos" expande a lista.
   return Array.from(
     fundosSelecionados.values()
-  ).slice(0, 6);
+  ) as UpcomingDividendo[];
 
 }
