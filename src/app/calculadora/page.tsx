@@ -84,8 +84,9 @@ export default async function CalculadoraPage({
       </h1>
 
       <p className="mt-3 text-gray-600">
-        Descubra quando seus dividendos passam
-        a equivaler ao valor de novas cotas.
+        Descubra em quanto tempo seus dividendos passam a comprar
+        ao menos uma nova cota por mês, com aportes mensais e
+        reinvestimento.
       </p>
 
 
