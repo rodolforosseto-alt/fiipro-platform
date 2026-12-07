@@ -21,6 +21,7 @@ export function FundYield({ cotacao, dividendos, dy12m, hoje }: Props) {
       <MetricCard
         title="Dividend Yield últimos 12 meses"
         value={formatPercent(dy12m ?? dyLocal)}
+        info="dy_12m"
         description={`Soma dos dividendos pagos nos últimos 12 meses (${resumo.pagamentos12m} pagamentos) dividida pela cotação.`}
       />
     </section>

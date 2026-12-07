@@ -15,6 +15,7 @@ import { FundIndicators } from "@/features/fundos/components/FundIndicators";
 import { FundDividendSection } from "@/features/fundos/components/FundDividendSection";
 import { FundMarketSection } from "@/features/fundos/components/FundMarketSection";
 import { FundDataAlert } from "@/features/fundos/components/FundDataAlert";
+import { FundSummary } from "@/features/fundos/components/FundSummary";
 
 import { alertasDoFundo, hojeBrasilia } from "@/lib/fund-calcs";
 import { formatDecimal, formatDividend, formatPercent } from "@/lib/format";
@@ -109,6 +110,8 @@ export default async function FundoPage({ params }: Props) {
       <FundHeader ticker={fundo.ticker} nome={fundo.nome} segmento={fundo.segmento} />
 
       <FundDataAlert alertas={alertasDoFundo(fundo)} />
+
+      <FundSummary fundo={fundo} dividendos={dividendos} hoje={hoje} />
 
       <FundOverview
         cotacao={fundo.cotacao}
