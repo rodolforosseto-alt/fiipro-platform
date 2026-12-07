@@ -24,6 +24,7 @@ export function FundTotalReturn({ dividendos, cotacoes, hoje }: Props) {
     <section className="mt-10">
       <MetricCard
         title="Retorno total últimos 12 meses"
+        info="retorno_total"
         value={r.ok ? formatPercent(r.retorno) : "--"}
         description={
           r.ok

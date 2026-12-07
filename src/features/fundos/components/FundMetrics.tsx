@@ -32,6 +32,8 @@ value={`R$ ${formatDecimal(cotacao ?? 0)}`}
 
 description="Preço atual da cota"
 
+info="cotacao"
+
 />
 
 
@@ -43,6 +45,8 @@ value={`R$ ${formatDividend(dividendo ?? 0)}`}
 
 description="Último rendimento"
 
+info="dividendo"
+
 />
 
 
@@ -52,7 +56,9 @@ title="DY mensal"
 
 value={formatPercent(dy ?? 0)}
 
-description="Dividend Yield"
+description="Último dividendo ÷ cotação"
+
+info="dy_mensal"
 
 />
 

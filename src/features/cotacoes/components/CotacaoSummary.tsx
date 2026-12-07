@@ -22,6 +22,7 @@ export function CotacaoSummary({ cotacoes, hoje }: Props) {
         <MetricCard title="Menor 12 meses" value={`R$ ${formatDecimal(resumo.menor)}`} />
         <MetricCard
           title="Variação em 12 meses"
+          info="variacao_cota"
           value={formatPercent(resumo.variacao)}
           description={resumo.variacao == null ? "Histórico curto ou mudança de patamar no período." : undefined}
         />

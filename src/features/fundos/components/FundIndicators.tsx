@@ -56,11 +56,14 @@ export function FundIndicators({ fundo }: Props) {
         <MetricCard
           title="P/VP"
           value={formatDecimal(fundo.pvp)}
+          info="pvp"
+          raw={fundo.pvp}
           description="Cotação dividida pelo valor patrimonial por cota"
         />
 
         <MetricCard
           title="Valor patrimonial por cota"
+          info="vp_cota"
           value={fundo.valor_patrimonial_cota != null ? `R$ ${formatDecimal(fundo.valor_patrimonial_cota)}` : "--"}
           description={`Informe mensal de referência: ${referencia}`}
         />
@@ -68,17 +71,20 @@ export function FundIndicators({ fundo }: Props) {
         <MetricCard
           title="DY 12 meses"
           value={formatPercent(fundo.dy_12m)}
+          info="dy_12m"
+          raw={fundo.dy_12m}
           description="Dividendos pagos nos últimos 12 meses"
         />
       </div>
 
       {hasProperties && (
         <div className="mt-4 grid gap-4 md:grid-cols-4">
-          <MetricCard title="Vacância" value={formatPercent(fundo.vacancia_pct)} />
-          <MetricCard title="Inadimplência" value={formatPercent(fundo.inadimplencia_pct)} />
-          <MetricCard title="Percentual locado" value={formatPercent(fundo.percentual_locado)} />
+          <MetricCard title="Vacância" value={formatPercent(fundo.vacancia_pct)} info="vacancia" raw={fundo.vacancia_pct} />
+          <MetricCard title="Inadimplência" value={formatPercent(fundo.inadimplencia_pct)} info="inadimplencia" raw={fundo.inadimplencia_pct} />
+          <MetricCard title="Percentual locado" value={formatPercent(fundo.percentual_locado)} info="percentual_locado" />
           <MetricCard
             title="Imóveis"
+            info="imoveis"
             value={fundo.imoveis_qtd != null ? String(fundo.imoveis_qtd) : "--"}
           />
         </div>
