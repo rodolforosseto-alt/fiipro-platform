@@ -1,4 +1,7 @@
+import Link from "next/link";
+
 import { GLOSSARIO, type ChaveIndicador } from "@/lib/glossario";
+import { SLUG_INDICADOR } from "@/lib/glossario-termos";
 
 /**
  * Botão "?" que abre a explicação do indicador logo abaixo.
@@ -26,6 +29,9 @@ export function InfoTip({ chave }: { chave: ChaveIndicador }) {
       <div className="mt-2 rounded-lg bg-surface p-3 text-ink">
         <p>{item.oQueE}</p>
         {item.comoLer && <p className="mt-2 text-muted">{item.comoLer}</p>}
+        <Link href={`/glossario#${SLUG_INDICADOR[chave]}`} className="mt-2 inline-block text-xs text-brand hover:underline">
+          Ver no glossário →
+        </Link>
       </div>
     </details>
   );
