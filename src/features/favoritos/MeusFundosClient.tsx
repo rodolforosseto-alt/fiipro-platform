@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { ContaNav } from "@/features/auth/ContaNav";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { formatDateBR, formatDecimal, formatDividend, formatPercent } from "@/lib/format";
 import { hojeBrasilia } from "@/lib/fund-calcs";
@@ -104,13 +105,14 @@ export function MeusFundosClient() {
           <p className="mt-2 text-muted">Olá, {nome}.</p>
         </div>
         <div className="flex items-center gap-4 text-sm">
-          <Link href="/minha-conta" className="text-muted hover:text-brand">
-            Minha conta
-          </Link>
           <button type="button" onClick={sair} className="text-muted hover:text-brand">
             Sair
           </button>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <ContaNav />
       </div>
 
       {erro && (

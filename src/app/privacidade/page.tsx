@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 
 export default function PrivacidadePage() {
   return (
-    <LegalPage titulo="Política de privacidade" atualizadoEm="07/12/2026 (inclusão do login com Google)">
+    <LegalPage titulo="Política de privacidade" atualizadoEm="07/12/2026 (login com Google e carteira)">
       <p>
         O FIIPro (fiipro.com.br) é mantido por Rodolfo Rosseto, responsável pelo tratamento dos dados
         descritos aqui, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD). Para
@@ -27,7 +27,8 @@ export default function PrivacidadePage() {
           foto de perfil e um identificador da conta. Não recebemos sua senha.
         </li>
         <li>
-          <strong>Fundos favoritos:</strong> a lista de fundos que você salvar, ligada à sua conta.
+          <strong>Fundos favoritos e carteira:</strong> a lista de fundos que você salvar e, se usar a
+          carteira, a quantidade de cotas e o preço médio que você informar, ligados à sua conta.
         </li>
         <li>
           <strong>Formulários de contato e de sugestão:</strong> nome, e-mail e a mensagem que você
@@ -53,7 +54,7 @@ export default function PrivacidadePage() {
 
       <h2>Para que usamos</h2>
       <ul>
-        <li>Manter sua conta e mostrar seus fundos favoritos (base legal: execução do serviço que você pediu ao criar a conta).</li>
+        <li>Manter sua conta e mostrar seus favoritos e sua carteira (base legal: execução do serviço que você pediu ao criar a conta).</li>
         <li>Responder ao seu contato ou analisar a sua sugestão (base legal: seu consentimento ao enviar o formulário).</li>
         <li>Melhorar o conteúdo do site e entender quais fundos são mais procurados (base legal: legítimo interesse, sem identificar ninguém).</li>
         <li>Manter o site seguro e funcionando (base legal: legítimo interesse).</li>
@@ -65,13 +66,13 @@ export default function PrivacidadePage() {
         Os dados ficam armazenados no Supabase (banco de dados) e o site roda na Vercel. Esses
         fornecedores podem processar dados fora do Brasil, com medidas de segurança contratuais. O
         acesso aos dados dos formulários é restrito ao responsável pelo site. Cada usuário só
-        consegue ver os próprios favoritos. O login é feito pelo Google, que também trata dados conforme
+        consegue ver os próprios favoritos e a própria carteira. O login é feito pelo Google, que também trata dados conforme
         a política de privacidade dele.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>
       <p>
-        Conta e favoritos ficam guardados enquanto a conta existir. Você pode excluir tudo a qualquer
+        Conta, favoritos e carteira ficam guardados enquanto a conta existir. Você pode excluir tudo a qualquer
         momento em &quot;Minha conta&quot;, e a exclusão é imediata.
       </p>
       <p>
