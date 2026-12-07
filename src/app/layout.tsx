@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import type { Metadata } from "next";
 import { Bebas_Neue, Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/features/auth/AuthProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, YOUTUBE_URL } from "@/lib/site";
 
 import { BetaBanner }
@@ -54,6 +55,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
 
+  <AuthProvider>
+
   <Header />
 
   <BetaBanner />
@@ -63,6 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   </main>
 
   <Footer />
+
+  </AuthProvider>
 
 </body>
     </html>

@@ -107,7 +107,7 @@ export default async function FundoPage({ params }: Props) {
     <div className="mx-auto w-full max-w-6xl px-6 py-10">
       <RegistrarAcesso ticker={fundo.ticker} />
 
-      <FundHeader ticker={fundo.ticker} nome={fundo.nome} segmento={fundo.segmento} />
+      <FundHeader fundoId={fundo.id} ticker={fundo.ticker} nome={fundo.nome} segmento={fundo.segmento} />
 
       <FundDataAlert alertas={alertasDoFundo(fundo)} />
 
@@ -139,7 +139,7 @@ export default async function FundoPage({ params }: Props) {
         administrador={fundo.administrador}
       />
 
-      <FundActions ticker={fundo.ticker} />
+      <FundActions fundoId={fundo.id} ticker={fundo.ticker} />
     </div>
   );
 }

@@ -1,18 +1,22 @@
 import Link from "next/link";
 
+import { FavoriteButton } from "@/features/favoritos/FavoriteButton";
+
 
 interface Props {
+  fundoId: string;
   ticker: string;
 }
 
 
 export function FundActions({
+  fundoId,
   ticker,
 }: Props) {
 
   return (
 
-    <div className="mt-8 flex gap-4">
+    <div className="mt-8 flex flex-wrap items-start gap-4">
 
 
       <Link
@@ -25,9 +29,7 @@ export function FundActions({
       </Link>
 
 
-      <button className="rounded-lg border px-5 py-3">
-        Adicionar carteira
-      </button>
+      <FavoriteButton fundoId={fundoId} ticker={ticker} />
 
 
     </div>
