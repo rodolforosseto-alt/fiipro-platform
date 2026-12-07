@@ -32,3 +32,11 @@ test("categorias válidas, todas com termos, e textos preenchidos", () => {
 test("slugs não colidem com as âncoras das categorias", () => {
   for (const c of CATEGORIAS) assert.ok(!slugs.has(c.id), c.id);
 });
+
+test("links de termos do guia 'comece aqui' apontam para o glossário", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const fonte = await readFile(new URL("../src/app/comece-aqui/page.tsx", import.meta.url), "utf8");
+  const usados = [...fonte.matchAll(/<G termo="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(usados.length > 20);
+  for (const s of usados) assert.ok(slugs.has(s), s);
+});

@@ -10,6 +10,7 @@ const links = [
   { href: "/fundos", label: "Fundos" },
   { href: "/rankings", label: "Rankings" },
   { href: "/calculadora", label: "Calculadora" },
+  { href: "/comece-aqui", label: "Comece aqui" },
   { href: "/glossario", label: "Glossário" },
   { href: "/contato", label: "Contato" },
 ];
