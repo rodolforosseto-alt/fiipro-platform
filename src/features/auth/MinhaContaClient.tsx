@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "./AuthProvider";
+import { ContaNav } from "./ContaNav";
 
 export function MinhaContaClient() {
   const router = useRouter();
@@ -51,7 +52,11 @@ export function MinhaContaClient() {
     <div className="mx-auto max-w-xl px-6 py-10">
       <h1 className="font-display text-6xl uppercase leading-none tracking-wide text-ink">Minha conta</h1>
 
-      <dl className="mt-8 space-y-3 rounded-2xl border border-line p-6">
+      <div className="mt-6">
+        <ContaNav />
+      </div>
+
+      <dl className="space-y-3 rounded-2xl border border-line p-6">
         {nome && (
           <div>
             <dt className="text-sm text-muted">Nome</dt>
@@ -80,7 +85,7 @@ export function MinhaContaClient() {
       <section className="mt-12 rounded-2xl border border-red-200 p-6">
         <h2 className="text-lg font-bold text-ink">Excluir conta</h2>
         <p className="mt-2 text-sm text-muted">
-          Apaga sua conta e todos os seus favoritos do FIIPro. Não dá para desfazer. Sua conta Google não é afetada.
+          Apaga sua conta, seus favoritos e sua carteira do FIIPro. Não dá para desfazer. Sua conta Google não é afetada.
         </p>
 
         {!confirmando ? (

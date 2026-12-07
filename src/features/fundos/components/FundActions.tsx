@@ -31,6 +31,13 @@ export function FundActions({
 
       <FavoriteButton fundoId={fundoId} ticker={ticker} />
 
+      <Link
+        href={`/carteira?adicionar=${encodeURIComponent(ticker)}`}
+        className="rounded-lg border border-line bg-white px-5 py-3 font-semibold text-ink hover:border-brand"
+      >
+        Adicionar à carteira
+      </Link>
+
 
     </div>
 
