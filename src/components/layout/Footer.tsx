@@ -55,6 +55,13 @@ Calculadora
 </Link>
 
 
+<Link href="/comece-aqui" className="hover:text-brand">
+
+Comece aqui
+
+</Link>
+
+
 <Link href="/glossario" className="hover:text-brand">
 
 Glossário
