@@ -55,6 +55,13 @@ Calculadora
 </Link>
 
 
+<Link href="/glossario" className="hover:text-brand">
+
+Glossário
+
+</Link>
+
+
 <Link href="/contato" className="hover:text-brand">
 
 Contato
