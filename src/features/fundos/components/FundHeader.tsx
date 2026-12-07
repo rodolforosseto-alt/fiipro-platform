@@ -1,6 +1,10 @@
 import Link from "next/link";
 
+import { FavoriteButton } from "@/features/favoritos/FavoriteButton";
+
 interface Props {
+
+fundoId:string;
 
 ticker:string;
 
@@ -12,6 +16,7 @@ segmento:string;
 
 
 export function FundHeader({
+fundoId,
 ticker,
 nome,
 segmento
@@ -39,7 +44,7 @@ return (
 
 )}
 
-<div className="mt-6">
+<div className="mt-6 flex flex-wrap items-start gap-3">
 
 <Link
 
@@ -63,6 +68,9 @@ hover:bg-brand-dark
 Simular bola de neve
 
 </Link>
+
+<FavoriteButton fundoId={fundoId} ticker={ticker} />
+
 
 </div>
 

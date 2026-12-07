@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { AccountLink } from "@/features/auth/AccountLink";
+
 
 const links = [
   { href: "/", label: "Início" },
@@ -56,12 +58,7 @@ export function Header(){
             ))
           }
 
-          <Link
-            href="/fundos"
-            className="rounded-lg bg-brand px-5 py-2.5 font-bold text-white hover:bg-brand-dark"
-          >
-            Explorar FIIs
-          </Link>
+          <AccountLink className="rounded-lg bg-brand px-5 py-2.5 font-bold text-white hover:bg-brand-dark" />
 
         </nav>
 
@@ -130,13 +127,10 @@ export function Header(){
               ))
             }
 
-            <Link
-              href="/fundos"
+            <AccountLink
               onClick={()=>setOpen(false)}
               className="rounded-lg bg-brand px-5 py-3 text-center font-bold text-white"
-            >
-              Explorar FIIs
-            </Link>
+            />
 
           </nav>
 
