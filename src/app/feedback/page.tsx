@@ -1,11 +1,18 @@
+import { pageMetadata } from "@/lib/seo";
 import { FeedbackForm } from "@/features/feedback/components/FeedbackForm";
 
+
+export const metadata = pageMetadata({
+  title: "Enviar sugestão",
+  description: "Sugira melhorias, aponte erros ou tire dúvidas sobre o FIIPro.",
+  path: "/feedback",
+});
 
 export default function FeedbackPage(){
 
 return (
 
-<main className="mx-auto max-w-3xl p-8">
+<div className="mx-auto max-w-3xl p-8">
 
 
 <h1 className="text-4xl font-bold">
@@ -30,7 +37,7 @@ e sua opinião ajuda a definir as próximas melhorias.
 </div>
 
 
-</main>
+</div>
 
 )
 

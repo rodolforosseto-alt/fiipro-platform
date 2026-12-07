@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 import { Container } from "@/components/ui/Container";
@@ -9,11 +9,12 @@ import { RANKINGS, definicaoRanking, ordenarRanking } from "@/lib/rankings";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Rankings de fundos imobiliários | FIIPro",
+export const metadata = pageMetadata({
+  title: "Rankings de fundos imobiliários",
   description:
     "Rankings completos de FIIs por dividend yield, P/VP, patrimônio e liquidez, com alerta para indicadores fora do comum.",
-};
+  path: "/rankings",
+});
 
 interface Props {
   searchParams: Promise<{ por?: string | string[] }>;

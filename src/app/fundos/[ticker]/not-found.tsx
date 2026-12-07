@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
 
   return (
-    <main className="flex min-h-[60vh] items-center justify-center p-8">
+    <div className="flex min-h-[60vh] items-center justify-center p-8">
 
       <div className="text-center">
 
@@ -24,6 +24,6 @@ export default function NotFound() {
 
       </div>
 
-    </main>
+    </div>
   );
 }

@@ -1,0 +1,83 @@
+import Link from "next/link";
+
+import { LegalPage } from "@/components/layout/LegalPage";
+import { pageMetadata } from "@/lib/seo";
+import { CONTATO_EMAIL } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Política de privacidade",
+  description: "Quais dados o FIIPro coleta, para quê, por quanto tempo e como pedir a exclusão.",
+  path: "/privacidade",
+});
+
+export default function PrivacidadePage() {
+  return (
+    <LegalPage titulo="Política de privacidade" atualizadoEm="07/12/2026">
+      <p>
+        O FIIPro (fiipro.com.br) é mantido por Rodolfo Rosseto, responsável pelo tratamento dos dados
+        descritos aqui, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD). Para
+        navegar no site e consultar os fundos você não precisa se cadastrar nem informar nenhum dado
+        pessoal.
+      </p>
+
+      <h2>Quais dados coletamos</h2>
+      <ul>
+        <li>
+          <strong>Formulários de contato e de sugestão:</strong> nome, e-mail e a mensagem que você
+          escrever. Só são coletados se você enviar o formulário.
+        </li>
+        <li>
+          <strong>Estatística de páginas visitadas:</strong> registramos qual página de fundo foi
+          aberta e quando, para saber quais fundos interessam mais. Esse registro não guarda nome,
+          e-mail, endereço IP nem qualquer dado que identifique você.
+        </li>
+        <li>
+          <strong>Registros técnicos da hospedagem:</strong> a Vercel, que hospeda o site, mantém por
+          pouco tempo registros de acesso (como endereço IP e navegador) para segurança e
+          funcionamento do serviço.
+        </li>
+      </ul>
+      <p>
+        O site não usa cookies de publicidade nem de rastreamento. O único cookie existente é o de
+        sessão da área administrativa, usado só pelo responsável pelo site.
+      </p>
+
+      <h2>Para que usamos</h2>
+      <ul>
+        <li>Responder ao seu contato ou analisar a sua sugestão (base legal: seu consentimento ao enviar o formulário).</li>
+        <li>Melhorar o conteúdo do site e entender quais fundos são mais procurados (base legal: legítimo interesse, sem identificar ninguém).</li>
+        <li>Manter o site seguro e funcionando (base legal: legítimo interesse).</li>
+      </ul>
+      <p>Não vendemos, alugamos nem compartilhamos seus dados com terceiros para fins de marketing.</p>
+
+      <h2>Onde ficam e com quem são compartilhados</h2>
+      <p>
+        Os dados ficam armazenados no Supabase (banco de dados) e o site roda na Vercel. Esses
+        fornecedores podem processar dados fora do Brasil, com medidas de segurança contratuais. O
+        acesso aos dados dos formulários é restrito ao responsável pelo site.
+      </p>
+
+      <h2>Por quanto tempo guardamos</h2>
+      <p>
+        Mensagens de contato e sugestões são guardadas por até 12 meses depois do último contato, ou
+        até você pedir a exclusão, o que acontecer primeiro. A estatística de páginas visitadas não
+        identifica pessoas e pode ser mantida por mais tempo.
+      </p>
+
+      <h2>Seus direitos</h2>
+      <p>
+        Você pode pedir, a qualquer momento, a confirmação de que temos dados seus, o acesso, a
+        correção ou a exclusão deles, e revogar o consentimento. Basta escrever para{" "}
+        <a href={`mailto:${CONTATO_EMAIL}`}>{CONTATO_EMAIL}</a> ou usar a página de{" "}
+        <Link href="/contato">contato</Link>. Respondemos em até 15 dias. Você também pode procurar a
+        Autoridade Nacional de Proteção de Dados (ANPD).
+      </p>
+
+      <h2>Mudanças nesta política</h2>
+      <p>
+        Se esta política mudar (por exemplo, quando houver cadastro de usuários), a nova versão será
+        publicada nesta página com a data de atualização.
+      </p>
+    </LegalPage>
+  );
+}

@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import type { Metadata } from "next";
 import { Bebas_Neue, Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, YOUTUBE_URL } from "@/lib/site";
 
 import { BetaBanner }
 from "@/components/layout/BetaBanner";
@@ -26,9 +27,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FIIPro | Análise de Fundos Imobiliários",
-  description:
-    "Analise fundos imobiliários, acompanhe dividendos, cotações e indicadores em uma plataforma completa para investidores.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "FIIPro | Fundos imobiliários: cotações, dividendos e indicadores",
+    template: "%s | FIIPro",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: "Rodolfo Rosseto", url: YOUTUBE_URL }],
+  // Canonical e og:url ficam em cada página: se ficassem aqui, todas herdariam o endereço da home.
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: SITE_NAME,
+    title: "FIIPro | Fundos imobiliários: cotações, dividendos e indicadores",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
