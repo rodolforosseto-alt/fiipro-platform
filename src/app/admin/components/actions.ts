@@ -63,6 +63,9 @@ export async function alterarAtivoFundo(fundoId: string, ativo: boolean) {
 
     revalidatePath("/admin/dashboard");
     revalidatePath("/fundos");
+    revalidatePath("/fundos/[ticker]", "page");
+    revalidatePath("/rankings");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/");
 
     return { sucesso: true };

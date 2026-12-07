@@ -91,6 +91,22 @@ confira sempre a data de referência de cada informação.
 
 © {new Date().getFullYear()} FIIPro
 
+<span className="mx-2">·</span>
+
+<Link href="/privacidade" className="hover:text-brand">
+
+Privacidade
+
+</Link>
+
+<span className="mx-2">·</span>
+
+<Link href="/termos" className="hover:text-brand">
+
+Termos de uso
+
+</Link>
+
 </div>
 
 

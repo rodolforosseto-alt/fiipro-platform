@@ -1,11 +1,18 @@
+import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 
+
+export const metadata = pageMetadata({
+  title: "Contato",
+  description: "Fale com o FIIPro: dúvidas, sugestões ou parcerias.",
+  path: "/contato",
+});
 
 export default function ContactPage(){
 
 return (
 
-<main className="mx-auto max-w-3xl p-8">
+<div className="mx-auto max-w-3xl p-8">
 
 
 <h1 className="text-4xl font-bold">
@@ -30,7 +37,7 @@ com a equipe do FIIPro?
 </div>
 
 
-</main>
+</div>
 
 )
 

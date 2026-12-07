@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 import { getFundoByTicker } from "@/features/fundos/services/fundos.service";
@@ -6,6 +7,13 @@ import { CalculatorForm } from "@/features/calculadora/components/CalculatorForm
 
 import { FundSelector }
 from "@/features/calculadora/components/FundSelector";
+
+export const metadata = pageMetadata({
+  title: "Calculadora bola de neve de FIIs",
+  description:
+    "Simule em quanto tempo os dividendos de um fundo imobiliário passam a comprar uma cota nova por mês, com aporte mensal e reinvestimento.",
+  path: "/calculadora",
+});
 
 interface Props {
 
@@ -29,7 +37,7 @@ export default async function CalculadoraPage({
 
     return (
 
-      <main className="p-8">
+      <div className="p-8">
 
         <h1 className="text-4xl font-bold">
           Calculadora Bola de Neve
@@ -42,7 +50,7 @@ export default async function CalculadoraPage({
 
         <FundSelector />
 
-      </main>
+      </div>
 
     );
   }
@@ -56,7 +64,7 @@ export default async function CalculadoraPage({
 
     return (
 
-      <main className="p-8">
+      <div className="p-8">
 
         <h1 className="text-3xl font-bold">
           Fundo não encontrado
@@ -69,7 +77,7 @@ export default async function CalculadoraPage({
           Voltar para fundos
         </Link>
 
-      </main>
+      </div>
 
     );
   }
@@ -77,7 +85,7 @@ export default async function CalculadoraPage({
 
   return (
 
-    <main className="mx-auto max-w-5xl p-8">
+    <div className="mx-auto max-w-5xl p-8">
 
       <h1 className="text-4xl font-bold">
         Calculadora Bola de Neve
@@ -102,7 +110,7 @@ export default async function CalculadoraPage({
 
       </div>
 
-    </main>
+    </div>
 
   );
 
