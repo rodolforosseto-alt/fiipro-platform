@@ -360,8 +360,12 @@ export function CarteiraClient() {
 
           {resumo.historicoParcial.length > 0 && (
             <p className="mt-3 text-xs text-muted">
-              Compra anterior ao histórico de dividendos do FIIPro (cerca de 2 anos): {resumo.historicoParcial.join(", ")}. Os
-              dividendos recebidos desses fundos estão incompletos.
+              Dividendos incompletos: a compra é anterior ao histórico que o FIIPro tem desses fundos, então só entram os
+              pagamentos a partir de{" "}
+              {resumo.historicoParcial
+                .map((h) => `${h.desde ? formatDateBR(h.desde) : "data desconhecida"} (${h.ticker})`)
+                .join(", ")}
+              .
             </p>
           )}
 
@@ -399,14 +403,14 @@ export function CarteiraClient() {
                       <div className="max-w-[200px] truncate text-xs text-muted">{p.segmento}</div>
                     </td>
                     <td className="px-4 py-3 text-right">{p.quantidade.toLocaleString("pt-BR")}</td>
-                    <td className="px-4 py-3 text-right">{brl(p.precoMedio)}</td>
-                    <td className="px-4 py-3 text-right">{brl(p.cotacao)}</td>
-                    <td className="px-4 py-3 text-right font-semibold">{brl(p.valorAtual)}</td>
-                    <td className={`px-4 py-3 text-right ${corResultado(p.resultado)}`}>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">{brl(p.precoMedio)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">{brl(p.cotacao)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-semibold">{brl(p.valorAtual)}</td>
+                    <td className={`whitespace-nowrap px-4 py-3 text-right ${corResultado(p.resultado)}`}>
                       {brl(p.resultado)}
                       <div className="text-xs">{pct(p.resultadoPct, true)}</div>
                     </td>
-                    <td className={`px-4 py-3 text-right ${corResultado(p.resultadoComDividendos)}`}>
+                    <td className={`whitespace-nowrap px-4 py-3 text-right ${corResultado(p.resultadoComDividendos)}`}>
                       {p.dataCompra == null ? (
                         <button type="button" onClick={() => editar(p.fundo_id)} className="text-xs text-muted underline hover:text-brand">
                           Informar data
@@ -421,7 +425,7 @@ export function CarteiraClient() {
                         </>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right text-brand">{brl(p.rendaMensal)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right text-brand">{brl(p.rendaMensal)}</td>
                     <td className="px-4 py-3 text-right">
                       {p.numeroMagico == null ? (
                         "--"

@@ -119,7 +119,7 @@ test("sem data de compra fica fora; compra antes do histórico é marcada", () =
     "2026-12-08",
   );
   assert.deepEqual(r.semDataCompra, ["AAAA11"]);
-  assert.deepEqual(r.historicoParcial, ["BBBB11"]);
+  assert.deepEqual(r.historicoParcial, [{ ticker: "BBBB11", desde: "2025-01-31" }]);
   perto(r.resultadoComDividendos, 10);
   assert.equal(r.posicoes.find((p) => p.ticker === "AAAA11")?.resultadoComDividendos, null);
 });
