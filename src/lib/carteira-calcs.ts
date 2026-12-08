@@ -11,6 +11,59 @@ export interface PosicaoEntrada {
   cotacao?: number | string | null;
   ultimo_dividendo?: number | string | null;
   dy_12m?: number | string | null;
+  /** Data da primeira compra (AAAA-MM-DD), opcional. */
+  data_compra?: string | null;
+}
+
+export interface DividendoHistorico {
+  fundo_id: string;
+  data_corte: string | null;
+  data_pagamento: string;
+  valor: number | string;
+}
+
+export interface DividendosRecebidos {
+  total: number;
+  pagamentos: number;
+  /** true quando a compra é anterior ao histórico de dividendos que o FIIPro tem do fundo. */
+  historicoParcial: boolean;
+}
+
+/** Folga para considerar que o histórico cobre a data da compra (fundos pagam todo mês). */
+const FOLGA_HISTORICO_DIAS = 45;
+
+function diasEntre(a: string, b: string): number {
+  return (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000;
+}
+
+/**
+ * Dividendos recebidos desde a compra: pagamentos já feitos (data de pagamento até hoje) cuja
+ * data-com é igual ou posterior à data da compra (quem compra na data-com recebe). Sem data-com,
+ * usa a data de pagamento. Multiplica pela quantidade atual (aproximação: não sabe de compras
+ * e vendas no meio do caminho). `historicoTodo` = todos os dividendos do fundo que o FIIPro tem.
+ */
+export function dividendosRecebidos(
+  historicoTodo: DividendoHistorico[],
+  dataCompra: string,
+  hoje: string,
+  quantidade: number,
+): DividendosRecebidos {
+  let total = 0;
+  let pagamentos = 0;
+  let maisAntigo: string | null = null;
+
+  for (const d of historicoTodo) {
+    if (d.data_pagamento >= "9999-01-01") continue;
+    const referencia = d.data_corte ?? d.data_pagamento;
+    if (!maisAntigo || referencia < maisAntigo) maisAntigo = referencia;
+    if (d.data_pagamento > hoje) continue;
+    if (referencia < dataCompra) continue;
+    total += Number(d.valor) * quantidade;
+    pagamentos += 1;
+  }
+
+  const historicoParcial = maisAntigo == null ? true : diasEntre(dataCompra, maisAntigo) > FOLGA_HISTORICO_DIAS;
+  return { total, pagamentos, historicoParcial };
 }
 
 export interface PosicaoCalculada {
@@ -35,6 +88,12 @@ export interface PosicaoCalculada {
   faltamParaMagico: number | null;
   /** Participação no valor atual da carteira, em %. */
   peso: number | null;
+  dataCompra: string | null;
+  /** null sem data de compra. */
+  recebidos: DividendosRecebidos | null;
+  /** Resultado da cota + dividendos recebidos. null sem data de compra ou sem cotação. */
+  resultadoComDividendos: number | null;
+  resultadoComDividendosPct: number | null;
 }
 
 export interface ResumoCarteira {
@@ -49,6 +108,15 @@ export interface ResumoCarteira {
   porSegmento: { segmento: string; valor: number; peso: number }[];
   /** Fundos sem cotação ficam fora do valor atual e do resultado. */
   semCotacao: string[];
+  /** Soma dos dividendos recebidos (só posições com data de compra). */
+  dividendosRecebidos: number;
+  /** Resultado + dividendos, só das posições com data de compra e cotação. null se nenhuma. */
+  resultadoComDividendos: number | null;
+  resultadoComDividendosPct: number | null;
+  /** Tickers sem data de compra (fora do rendimento com dividendos). */
+  semDataCompra: string[];
+  /** Tickers com compra anterior ao histórico de dividendos do FIIPro. */
+  historicoParcial: string[];
 }
 
 function num(v: number | string | null | undefined): number {
@@ -57,7 +125,18 @@ function num(v: number | string | null | undefined): number {
 
 const SEM_SEGMENTO = "Sem segmento";
 
-export function calcularCarteira(entradas: PosicaoEntrada[]): ResumoCarteira {
+export function calcularCarteira(
+  entradas: PosicaoEntrada[],
+  historico: DividendoHistorico[] = [],
+  hoje = "",
+): ResumoCarteira {
+  const historicoPorFundo = new Map<string, DividendoHistorico[]>();
+  for (const d of historico) {
+    const lista = historicoPorFundo.get(d.fundo_id) ?? [];
+    lista.push(d);
+    historicoPorFundo.set(d.fundo_id, lista);
+  }
+
   const base = entradas.map((e) => {
     const quantidade = num(e.quantidade);
     const precoMedio = num(e.preco_medio);
@@ -70,6 +149,10 @@ export function calcularCarteira(entradas: PosicaoEntrada[]): ResumoCarteira {
     const valorAtual = cotacao != null ? quantidade * cotacao : null;
     const resultado = valorAtual != null ? valorAtual - investido : null;
     const numeroMagico = cotacao != null && dividendo != null ? Math.ceil(cotacao / dividendo) : null;
+    const dataCompra = e.data_compra || null;
+    const recebidos =
+      dataCompra && hoje ? dividendosRecebidos(historicoPorFundo.get(e.fundo_id) ?? [], dataCompra, hoje, quantidade) : null;
+    const resultadoComDividendos = recebidos && resultado != null ? resultado + recebidos.total : null;
 
     return {
       fundo_id: e.fundo_id,
@@ -88,6 +171,11 @@ export function calcularCarteira(entradas: PosicaoEntrada[]): ResumoCarteira {
       numeroMagico,
       faltamParaMagico: numeroMagico != null ? Math.max(0, numeroMagico - quantidade) : null,
       peso: null as number | null,
+      dataCompra,
+      recebidos,
+      resultadoComDividendos,
+      resultadoComDividendosPct:
+        resultadoComDividendos != null && investido > 0 ? (resultadoComDividendos / investido) * 100 : null,
     };
   });
 
@@ -108,7 +196,19 @@ export function calcularCarteira(entradas: PosicaoEntrada[]): ResumoCarteira {
     .map(([segmento, valor]) => ({ segmento, valor, peso: valorAtual > 0 ? (valor / valorAtual) * 100 : 0 }))
     .sort((a, b) => b.valor - a.valor);
 
+  const comDividendos = base.filter((p) => p.resultadoComDividendos != null);
+  const investidoComDividendos = comDividendos.reduce((s, p) => s + p.investido, 0);
+  const resultadoComDividendos = comDividendos.length
+    ? comDividendos.reduce((s, p) => s + (p.resultadoComDividendos ?? 0), 0)
+    : null;
+
   return {
+    dividendosRecebidos: base.reduce((s, p) => s + (p.recebidos?.total ?? 0), 0),
+    resultadoComDividendos,
+    resultadoComDividendosPct:
+      resultadoComDividendos != null && investidoComDividendos > 0 ? (resultadoComDividendos / investidoComDividendos) * 100 : null,
+    semDataCompra: base.filter((p) => !p.dataCompra).map((p) => p.ticker),
+    historicoParcial: base.filter((p) => p.recebidos?.historicoParcial).map((p) => p.ticker),
     posicoes: base.sort((a, b) => (b.valorAtual ?? -1) - (a.valorAtual ?? -1) || a.ticker.localeCompare(b.ticker)),
     investido,
     valorAtual,
@@ -138,14 +238,23 @@ export function lerNumeroBR(texto: string): number {
 export interface PosicaoValidada {
   quantidade: number;
   precoMedio: number;
+  dataCompra: string | null;
 }
 
-export function validarPosicao(quantidadeTexto: string, precoTexto: string): { ok: true; dados: PosicaoValidada } | { ok: false; erro: string } {
+export function validarPosicao(quantidadeTexto: string, precoTexto: string, dataTexto = "", hoje = ""): { ok: true; dados: PosicaoValidada } | { ok: false; erro: string } {
   const quantidade = lerNumeroBR(quantidadeTexto);
   if (!Number.isInteger(quantidade) || quantidade <= 0) return { ok: false, erro: "Informe a quantidade de cotas (número inteiro maior que zero)." };
   if (quantidade > 100_000_000) return { ok: false, erro: "Quantidade grande demais." };
   const precoMedio = lerNumeroBR(precoTexto);
   if (!Number.isFinite(precoMedio) || precoMedio <= 0) return { ok: false, erro: "Informe o preço médio por cota (ex.: 98,50)." };
   if (precoMedio > 1_000_000) return { ok: false, erro: "Preço médio grande demais." };
-  return { ok: true, dados: { quantidade, precoMedio: Math.round(precoMedio * 10000) / 10000 } };
+  const data = dataTexto.trim();
+  if (data) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(`${data}T00:00:00Z`))) {
+      return { ok: false, erro: "Data da compra inválida." };
+    }
+    if (data < "1990-01-01") return { ok: false, erro: "Data da compra muito antiga." };
+    if (hoje && data > hoje) return { ok: false, erro: "A data da compra não pode ser no futuro." };
+  }
+  return { ok: true, dados: { quantidade, precoMedio: Math.round(precoMedio * 10000) / 10000, dataCompra: data || null } };
 }

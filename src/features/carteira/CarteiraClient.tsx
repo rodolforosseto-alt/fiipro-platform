@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ContaNav } from "@/features/auth/ContaNav";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
-import { calcularCarteira, validarPosicao, type PosicaoEntrada } from "@/lib/carteira-calcs";
+import { calcularCarteira, validarPosicao, type DividendoHistorico, type PosicaoEntrada } from "@/lib/carteira-calcs";
 import { formatDateBR, formatDividend } from "@/lib/format";
 import { hojeBrasilia } from "@/lib/fund-calcs";
 
@@ -38,11 +38,14 @@ export function CarteiraClient() {
   const [opcoes, setOpcoes] = useState<FundoOpcao[]>([]);
   const [entradas, setEntradas] = useState<PosicaoEntrada[] | null>(null);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
+  const [historico, setHistorico] = useState<DividendoHistorico[]>([]);
+  const [hoje] = useState(() => hojeBrasilia());
   const [erroCarga, setErroCarga] = useState<string | null>(null);
 
   const [ticker, setTicker] = useState("");
   const [quantidade, setQuantidade] = useState("");
   const [preco, setPreco] = useState("");
+  const [dataCompra, setDataCompra] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erroForm, setErroForm] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -59,7 +62,7 @@ export function CarteiraClient() {
       supabase.from("fundos").select("id, ticker, nome").eq("ativo", true).order("ticker"),
       supabase
         .from("carteira")
-        .select("quantidade, preco_medio, fundos (id, ticker, nome, segmento, cotacao, ultimo_dividendo, dy_12m)"),
+        .select("quantidade, preco_medio, data_compra, fundos (id, ticker, nome, segmento, cotacao, ultimo_dividendo, dy_12m)"),
     ]);
 
     if (fundosRes.data) setOpcoes(fundosRes.data as FundoOpcao[]);
@@ -83,6 +86,7 @@ export function CarteiraClient() {
           dy_12m: f.dy_12m,
           quantidade: r.quantidade,
           preco_medio: r.preco_medio,
+          data_compra: r.data_compra,
         } as PosicaoEntrada;
       })
       .filter((p): p is PosicaoEntrada => p !== null);
@@ -90,8 +94,26 @@ export function CarteiraClient() {
 
     if (lista.length === 0) {
       setPagamentos([]);
+      setHistorico([]);
       return;
     }
+
+    // Histórico de dividendos dos fundos da carteira, para o rendimento com dividendos.
+    // Busca em páginas de 1000 (limite padrão do Supabase por consulta).
+    const ids = lista.map((p) => p.fundo_id);
+    const todos: DividendoHistorico[] = [];
+    for (let inicio = 0; inicio < 20000; inicio += 1000) {
+      const { data: pagina, error: erroHist } = await supabase
+        .from("dividendos")
+        .select("fundo_id, data_corte, data_pagamento, valor")
+        .in("fundo_id", ids)
+        .order("data_pagamento", { ascending: true })
+        .range(inicio, inicio + 999);
+      if (erroHist || !pagina) break;
+      todos.push(...(pagina as DividendoHistorico[]));
+      if (pagina.length < 1000) break;
+    }
+    setHistorico(todos);
 
     // Pagamentos já anunciados (a partir de hoje; 9999-12-31 = "a definir" fica fora).
     const { data: divs } = await supabase
@@ -121,7 +143,7 @@ export function CarteiraClient() {
     if (user) carregar();
   }, [user, carregar]);
 
-  const resumo = useMemo(() => (entradas ? calcularCarteira(entradas) : null), [entradas]);
+  const resumo = useMemo(() => (entradas ? calcularCarteira(entradas, historico, hoje) : null), [entradas, historico, hoje]);
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
@@ -135,7 +157,7 @@ export function CarteiraClient() {
       setErroForm("Escolha um fundo da lista (digite o ticker, ex.: HGLG11).");
       return;
     }
-    const v = validarPosicao(quantidade, preco);
+    const v = validarPosicao(quantidade, preco, dataCompra, hoje);
     if (!v.ok) {
       setErroForm(v.erro);
       return;
@@ -145,7 +167,13 @@ export function CarteiraClient() {
     const { error } = await getSupabaseBrowser()
       .from("carteira")
       .upsert(
-        { user_id: user.id, fundo_id: fundo.id, quantidade: v.dados.quantidade, preco_medio: v.dados.precoMedio },
+        {
+          user_id: user.id,
+          fundo_id: fundo.id,
+          quantidade: v.dados.quantidade,
+          preco_medio: v.dados.precoMedio,
+          data_compra: v.dados.dataCompra,
+        },
         { onConflict: "user_id,fundo_id" },
       );
     setSalvando(false);
@@ -160,6 +188,7 @@ export function CarteiraClient() {
     setTicker("");
     setQuantidade("");
     setPreco("");
+    setDataCompra("");
     carregar();
   }
 
@@ -169,6 +198,7 @@ export function CarteiraClient() {
     setTicker(p.ticker);
     setQuantidade(String(Number(p.quantidade)));
     setPreco(decimalBR(Number(p.preco_medio)));
+    setDataCompra(p.data_compra ?? "");
     setAviso(null);
     setErroForm(null);
     document.getElementById("form-carteira")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -209,7 +239,7 @@ export function CarteiraClient() {
 
       {/* Formulário */}
       <form id="form-carteira" onSubmit={salvar} className="rounded-2xl border border-line p-5">
-        <div className="grid gap-4 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end">
+        <div className="grid gap-4 md:grid-cols-[1.2fr_1fr_1fr_1fr_auto] md:items-end">
           <label className="text-sm text-muted">
             Fundo
             <input
@@ -248,10 +278,23 @@ export function CarteiraClient() {
               className="mt-1 w-full rounded-lg border p-3 text-ink"
             />
           </label>
+          <label className="text-sm text-muted">
+            Comprei em <span className="text-xs">(opcional)</span>
+            <input
+              type="date"
+              value={dataCompra}
+              max={hoje}
+              onChange={(e) => setDataCompra(e.target.value)}
+              className="mt-1 w-full rounded-lg border p-3 text-ink"
+            />
+          </label>
           <button disabled={salvando} className="rounded-lg bg-brand px-6 py-3 font-bold text-white disabled:opacity-60">
             {salvando ? "Salvando..." : editando ? "Atualizar" : "Adicionar"}
           </button>
         </div>
+        <p className="mt-3 text-xs text-muted">
+          A data da primeira compra serve para somar os dividendos que você já recebeu e mostrar o rendimento com dividendos.
+        </p>
         {erroForm && (
           <p role="alert" className="mt-3 text-sm text-red-700">
             {erroForm}
@@ -276,7 +319,7 @@ export function CarteiraClient() {
       ) : (
         <>
           {/* Resumo */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Resumo titulo="Valor atual" valor={brl(resumo.valorAtual)} detalhe={`Investido: ${brl(resumo.investido)}`} />
             <Resumo
               titulo="Resultado"
@@ -284,6 +327,23 @@ export function CarteiraClient() {
               detalhe={pct(resumo.resultadoPct, true)}
               cor={corResultado(resumo.resultado)}
               nota="Só variação da cota, sem os dividendos recebidos."
+            />
+            <Resumo
+              titulo="Rendimento com dividendos"
+              valor={brl(resumo.resultadoComDividendos)}
+              detalhe={
+                resumo.resultadoComDividendos == null
+                  ? "Informe a data da compra"
+                  : `${pct(resumo.resultadoComDividendosPct, true)} · recebidos ${brl(resumo.dividendosRecebidos)}`
+              }
+              cor={corResultado(resumo.resultadoComDividendos)}
+              nota={
+                resumo.resultadoComDividendos == null
+                  ? "Edite cada fundo e preencha \"Comprei em\" para somar os dividendos já recebidos."
+                  : resumo.semDataCompra.length > 0
+                    ? `Considera só os fundos com data da compra. Sem data: ${resumo.semDataCompra.join(", ")}.`
+                    : "Variação da cota + dividendos recebidos desde a compra."
+              }
             />
             <Resumo
               titulo="Renda mensal estimada"
@@ -298,6 +358,13 @@ export function CarteiraClient() {
             />
           </div>
 
+          {resumo.historicoParcial.length > 0 && (
+            <p className="mt-3 text-xs text-muted">
+              Compra anterior ao histórico de dividendos do FIIPro (cerca de 2 anos): {resumo.historicoParcial.join(", ")}. Os
+              dividendos recebidos desses fundos estão incompletos.
+            </p>
+          )}
+
           {resumo.semCotacao.length > 0 && (
             <p className="mt-3 text-xs text-muted">
               Sem cotação no momento (fora do valor atual e do resultado): {resumo.semCotacao.join(", ")}.
@@ -306,7 +373,7 @@ export function CarteiraClient() {
 
           {/* Posições */}
           <div className="mt-8 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full min-w-[960px] text-sm">
+            <table className="w-full min-w-[1080px] text-sm">
               <thead className="bg-surface text-left text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">Fundo</th>
@@ -315,6 +382,7 @@ export function CarteiraClient() {
                   <th scope="col" className="px-4 py-3 text-right font-medium">Cotação</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Valor atual</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Resultado</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Com dividendos</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Renda/mês</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Número mágico</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Peso</th>
@@ -337,6 +405,21 @@ export function CarteiraClient() {
                     <td className={`px-4 py-3 text-right ${corResultado(p.resultado)}`}>
                       {brl(p.resultado)}
                       <div className="text-xs">{pct(p.resultadoPct, true)}</div>
+                    </td>
+                    <td className={`px-4 py-3 text-right ${corResultado(p.resultadoComDividendos)}`}>
+                      {p.dataCompra == null ? (
+                        <button type="button" onClick={() => editar(p.fundo_id)} className="text-xs text-muted underline hover:text-brand">
+                          Informar data
+                        </button>
+                      ) : (
+                        <>
+                          {brl(p.resultadoComDividendos)}
+                          <div className="text-xs">{pct(p.resultadoComDividendosPct, true)}</div>
+                          <div className="text-xs text-muted">
+                            {p.recebidos?.pagamentos ?? 0} pag. · {brl(p.recebidos?.total)}
+                          </div>
+                        </>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right text-brand">{brl(p.rendaMensal)}</td>
                     <td className="px-4 py-3 text-right">
@@ -415,7 +498,8 @@ export function CarteiraClient() {
 
           <p className="mt-10 text-xs text-muted">
             Valores estimados com a cotação do último pregão e o último dividendo pago; não são previsão nem recomendação. O
-            preço médio e a quantidade são informados por você.
+            preço médio, a quantidade e a data da compra são informados por você. Os dividendos recebidos usam a quantidade
+            atual em todos os pagamentos desde a compra (compras e vendas no meio do caminho não entram).
           </p>
         </>
       )}
