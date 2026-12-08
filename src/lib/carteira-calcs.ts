@@ -27,6 +27,8 @@ export interface DividendosRecebidos {
   pagamentos: number;
   /** true quando a compra é anterior ao histórico de dividendos que o FIIPro tem do fundo. */
   historicoParcial: boolean;
+  /** Data-com (ou pagamento) mais antiga que o FIIPro tem do fundo. */
+  inicioHistorico: string | null;
 }
 
 /** Folga para considerar que o histórico cobre a data da compra (fundos pagam todo mês). */
@@ -63,7 +65,7 @@ export function dividendosRecebidos(
   }
 
   const historicoParcial = maisAntigo == null ? true : diasEntre(dataCompra, maisAntigo) > FOLGA_HISTORICO_DIAS;
-  return { total, pagamentos, historicoParcial };
+  return { total, pagamentos, historicoParcial, inicioHistorico: maisAntigo };
 }
 
 export interface PosicaoCalculada {
@@ -115,8 +117,8 @@ export interface ResumoCarteira {
   resultadoComDividendosPct: number | null;
   /** Tickers sem data de compra (fora do rendimento com dividendos). */
   semDataCompra: string[];
-  /** Tickers com compra anterior ao histórico de dividendos do FIIPro. */
-  historicoParcial: string[];
+  /** Fundos com compra anterior ao histórico de dividendos do FIIPro, e desde quando há histórico. */
+  historicoParcial: { ticker: string; desde: string | null }[];
 }
 
 function num(v: number | string | null | undefined): number {
@@ -208,7 +210,9 @@ export function calcularCarteira(
     resultadoComDividendosPct:
       resultadoComDividendos != null && investidoComDividendos > 0 ? (resultadoComDividendos / investidoComDividendos) * 100 : null,
     semDataCompra: base.filter((p) => !p.dataCompra).map((p) => p.ticker),
-    historicoParcial: base.filter((p) => p.recebidos?.historicoParcial).map((p) => p.ticker),
+    historicoParcial: base
+      .filter((p) => p.recebidos?.historicoParcial)
+      .map((p) => ({ ticker: p.ticker, desde: p.recebidos?.inicioHistorico ?? null })),
     posicoes: base.sort((a, b) => (b.valorAtual ?? -1) - (a.valorAtual ?? -1) || a.ticker.localeCompare(b.ticker)),
     investido,
     valorAtual,
