@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/admin-session";
+import { resumirUsuarios, type LinhaFundoUsuario, type ResumoUsuarios, type UsuarioBase } from "@/lib/admin-usuarios";
 
 
 export async function getRecentFeedbacks(){
@@ -269,4 +270,56 @@ pvp:number | null;
 numero_cotistas:number | null;
 }>;
 
+}
+
+
+// ---------- Resumo de usuários (fase 4) ----------
+
+
+const PAGINA = 1000;
+
+async function linhasFundoUsuario(tabela: "favoritos" | "carteira"): Promise<LinhaFundoUsuario[]> {
+  const supabase = getSupabaseAdmin();
+  const linhas: LinhaFundoUsuario[] = [];
+  for (let inicio = 0; ; inicio += PAGINA) {
+    const { data, error } = await supabase
+      .from(tabela)
+      .select("user_id, fundos (ticker)")
+      .range(inicio, inicio + PAGINA - 1);
+    if (error) throw new Error(`${tabela}: ${error.message}`);
+    for (const r of data ?? []) {
+      const f = Array.isArray(r.fundos) ? r.fundos[0] : r.fundos;
+      if (f?.ticker) linhas.push({ user_id: r.user_id as string, ticker: f.ticker as string });
+    }
+    if (!data || data.length < PAGINA) return linhas;
+  }
+}
+
+/** Usuários do login (Supabase Auth), favoritos e carteiras. null se algo falhar (o painel mostra o aviso). */
+export async function getResumoUsuarios(): Promise<{ resumo: ResumoUsuarios | null; erro: string | null }> {
+  await requireAdmin();
+  const supabase = getSupabaseAdmin();
+
+  try {
+    const usuarios: UsuarioBase[] = [];
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: PAGINA });
+      if (error) throw new Error(`Usuários: ${error.message}`);
+      usuarios.push(
+        ...data.users.map((u) => ({
+          id: u.id,
+          email: u.email ?? null,
+          created_at: u.created_at,
+          last_sign_in_at: u.last_sign_in_at ?? null,
+        })),
+      );
+      if (data.users.length < PAGINA) break;
+    }
+
+    const [favoritos, carteira] = await Promise.all([linhasFundoUsuario("favoritos"), linhasFundoUsuario("carteira")]);
+    return { resumo: resumirUsuarios(usuarios, favoritos, carteira, Date.now()), erro: null };
+  } catch (e) {
+    console.error("Erro no resumo de usuários:", e);
+    return { resumo: null, erro: e instanceof Error ? e.message : String(e) };
+  }
 }
