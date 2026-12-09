@@ -18,7 +18,8 @@ import {
   getMostAccessedFunds,
   getRecentImports,
   getRecentFeedbacks,
-  getAdminFundos
+  getAdminFundos,
+  getResumoUsuarios
 }
 from "@/features/admin/services/admin.service";
 
@@ -36,6 +37,9 @@ from "@/features/admin/components/FundosParaRevisar";
 
 import { AdminSectionTitle }
 from "@/features/admin/components/AdminSectionTitle";
+
+import { UsuariosResumo }
+from "@/features/admin/components/UsuariosResumo";
 
 export default async function DashboardPage(){
 
@@ -61,6 +65,9 @@ await getRecentFeedbacks();
 
 const fundosAdmin =
 await getAdminFundos();
+
+const usuarios =
+await getResumoUsuarios();
 
 
 return (
@@ -126,6 +133,27 @@ value={metrics.totalFeedbacks}
 
 
 </div>
+</section>
+
+
+<section className="mt-10">
+
+<AdminSectionTitle
+
+title="🔐 Usuários cadastrados"
+
+description="Login com Google, favoritos e carteiras"
+
+/>
+
+<UsuariosResumo
+
+resumo={usuarios.resumo}
+
+erro={usuarios.erro}
+
+/>
+
 </section>
 
 
