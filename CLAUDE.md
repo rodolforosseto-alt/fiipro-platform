@@ -37,7 +37,7 @@ Beta de uso próprio para visualizar dados de FIIs, com plano de evoluir. Respon
 - O `segment` do `/fiis/{ticker}` não é confiável (MXRF11 vem como "Logística"). O `segmento` do cadastro é mantido por nós; o `fund_type` da API vai para `tipo_fundo`. Informes mensais têm defasagem: mostrar `indicadores_referencia`.
 
 ## Casos especiais já decididos
-- **CARE11**: continua no cadastro. A UseBolsaAI retorna 404; classificar como `unavailable` (motivo `TICKER_NAO_COBERTO_PELA_USEBOLSAI`), nunca como falha, e não remover o fundo.
+- **CARE11**: continua no cadastro. A UseBolsaAI retorna 404; classificar como `unavailable` (motivo `TICKER_NAO_COBERTO_PELA_USEBOLSAI`), nunca como falha, e não remover o fundo. Vale para todas as rotinas (dividendos, indicadores e, desde 10/12, cotações).
 - **Pagamento a definir (HAAA11)**: `payment_date` 9999-12-31 é o padrão da B3 para "a definir" (dividendo anunciado ou retido pelo fundo, que pode segurar o pagamento por até 6 meses). Classificar como `PAGAMENTO_A_DEFINIR`, sem tornar a execução `parcial`. Não inventar data nem gravar o evento sem data; quando a B3 definir, a sincronização diária grava.
 - **Registros órfãos** (na base, nos últimos 12 meses, mas ausentes na API): só listar no relatório. Nunca apagar sem minha autorização.
 - Duplicidades entre fontes: a UseBolsaAI prevalece sobre a Fundamentus.
