@@ -55,8 +55,11 @@ export async function GET(request: NextRequest) {
   const sb = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const startedAtMs = Date.now();
   const start = new Date(startedAtMs).toISOString();
-  const totals = { funds: 0, success: 0, errors: 0, inserted: 0, updated: 0, unchanged: 0, review: 0 };
+  const totals = { funds: 0, success: 0, errors: 0, inserted: 0, updated: 0, unchanged: 0, review: 0, unavailable: 0 };
   const failures: Array<{ ticker: string; error: string }> = [];
+  // Ticker sem cobertura na UseBolsaAI (HTTP 404): igual às rotas de dividendos e indicadores,
+  // não é falha técnica e não deixa a execução "parcial". O fundo fica sem cotação nova.
+  const unavailable: Array<{ ticker: string; reason: string }> = [];
   const tradeDates: Record<string, number> = {};
   const { data: importRow, error: auditError } = await sb.from("importacoes")
     .insert({ tipo: "cotacoes", arquivo_nome: "vercel_cron_usebolsai", status: "processando", mensagem: `Início ${start}` })
@@ -82,6 +85,11 @@ export async function GET(request: NextRequest) {
           headers: { "X-API-Key": apiKey, Accept: "application/json" },
           signal: AbortSignal.timeout(18000), cache: "no-store",
         });
+        if (response.status === 404) {
+          unavailable.push({ ticker: fund.ticker, reason: "TICKER_NAO_COBERTO_PELA_USEBOLSAI" });
+          totals.unavailable++;
+          return;
+        }
         if (!response.ok) throw new Error(`UseBolsaAI HTTP ${response.status}: ${(await response.text()).slice(0, 180)}`);
         const q = await response.json() as Quote;
         if (q.ticker?.toUpperCase() !== fund.ticker.toUpperCase()) throw new Error("Ticker divergente na cotação");
@@ -142,16 +150,16 @@ export async function GET(request: NextRequest) {
     const end = new Date().toISOString();
     const durationMs = Date.now() - startedAtMs;
     const status = totals.errors > 0 || totals.review > 0 ? "parcial" : "concluido";
-    const message = JSON.stringify({ ...totals, liquidez: liquidityEnabled, tradeDates, failures: failures.slice(0, 30) });
+    const message = JSON.stringify({ ...totals, liquidez: liquidityEnabled, tradeDates, failures: failures.slice(0, 30), unavailable: unavailable.slice(0, 30) });
     const { error } = await sb.from("importacoes").update({
-      status, quantidade_registros: totals.funds, registros_processados: totals.success + totals.errors,
+      status, quantidade_registros: totals.funds, registros_processados: totals.success + totals.errors + totals.unavailable,
       registros_novos: totals.inserted, registros_atualizados: totals.updated,
       registros_duplicados: totals.unchanged, registros_erro: totals.errors + totals.review,
       registros_sem_alteracao: totals.unchanged, duracao_ms: durationMs,
       mensagem: message, finalizado_em: end,
     }).eq("id", importRow.id);
     if (error) throw new Error(`Falha ao finalizar auditoria: ${error.message}`);
-    return NextResponse.json({ status: status === "concluido" ? "success" : "partial", startedAt: start, finishedAt: end, duration_ms: durationMs, ...totals, tradeDates, failures }, { status: status === "concluido" ? 200 : 207 });
+    return NextResponse.json({ status: status === "concluido" ? "success" : "partial", startedAt: start, finishedAt: end, duration_ms: durationMs, ...totals, tradeDates, failures, unavailable }, { status: status === "concluido" ? 200 : 207 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await sb.from("importacoes").update({ status: "erro", mensagem: message, finalizado_em: new Date().toISOString() }).eq("id", importRow.id);
