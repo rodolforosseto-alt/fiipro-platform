@@ -26,10 +26,18 @@ interface ProximoPagamento {
   valor: number;
 }
 
+/** Data AAAA-MM-DD menos N dias. */
+function diasAntes(data: string, dias: number): string {
+  const d = new Date(`${data}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - dias);
+  return d.toISOString().slice(0, 10);
+}
+
 export function MeusFundosClient() {
   const { user, sair } = useAuth();
   const [fundos, setFundos] = useState<FundoFavorito[] | null>(null);
   const [proximos, setProximos] = useState<Map<string, ProximoPagamento>>(new Map());
+  const [ultimos, setUltimos] = useState<Map<string, ProximoPagamento>>(new Map());
   const [erro, setErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
@@ -53,21 +61,40 @@ export function MeusFundosClient() {
 
     if (lista.length === 0) return;
 
-    // Próximo pagamento já anunciado de cada fundo (data de pagamento a partir de hoje).
+    const ids = lista.map((f) => f.id);
+    const hoje = hojeBrasilia();
+
+    // Próximo pagamento já anunciado de cada fundo (data de pagamento a partir de hoje) e o último
+    // já pago (até 120 dias atrás), mostrado enquanto não houver um novo anunciado.
     // 9999-12-31 é o padrão da B3 para "a definir" e não entra.
-    const { data: divs } = await supabase
-      .from("dividendos")
-      .select("fundo_id, data_corte, data_pagamento, valor")
-      .in("fundo_id", lista.map((f) => f.id))
-      .gte("data_pagamento", hojeBrasilia())
-      .lt("data_pagamento", "9999-01-01")
-      .order("data_pagamento", { ascending: true });
+    const [{ data: divs }, { data: pagos }] = await Promise.all([
+      supabase
+        .from("dividendos")
+        .select("fundo_id, data_corte, data_pagamento, valor")
+        .in("fundo_id", ids)
+        .gte("data_pagamento", hoje)
+        .lt("data_pagamento", "9999-01-01")
+        .order("data_pagamento", { ascending: true }),
+      supabase
+        .from("dividendos")
+        .select("fundo_id, data_corte, data_pagamento, valor")
+        .in("fundo_id", ids)
+        .lt("data_pagamento", hoje)
+        .gte("data_pagamento", diasAntes(hoje, 120))
+        .order("data_pagamento", { ascending: false }),
+    ]);
 
     const mapa = new Map<string, ProximoPagamento>();
     for (const d of divs ?? []) {
       if (!mapa.has(d.fundo_id)) mapa.set(d.fundo_id, d);
     }
     setProximos(mapa);
+
+    const mapaUltimos = new Map<string, ProximoPagamento>();
+    for (const d of pagos ?? []) {
+      if (!mapaUltimos.has(d.fundo_id)) mapaUltimos.set(d.fundo_id, d);
+    }
+    setUltimos(mapaUltimos);
   }, []);
 
   useEffect(() => {
@@ -141,13 +168,14 @@ export function MeusFundosClient() {
                 <th scope="col" className="px-4 py-3 text-right font-medium">Últ. dividendo</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">DY 12m</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">P/VP</th>
-                <th scope="col" className="px-4 py-3 font-medium">Próximo pagamento</th>
+                <th scope="col" className="px-4 py-3 font-medium">Pagamento</th>
                 <th scope="col" className="px-4 py-3"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody>
               {fundos.map((f) => {
                 const p = proximos.get(f.id);
+                const u = p ? undefined : ultimos.get(f.id);
                 return (
                   <tr key={f.id} className="border-t border-line">
                     <td className="px-4 py-3">
@@ -168,11 +196,18 @@ export function MeusFundosClient() {
                     <td className="px-4 py-3">
                       {p ? (
                         <>
+                          <div className="text-xs font-semibold uppercase tracking-wide text-brand">Próximo</div>
                           <span className="font-semibold">R$ {formatDividend(p.valor)}</span> em {formatDateBR(p.data_pagamento)}
                           {p.data_corte && <div className="text-xs text-muted">Data-com: {formatDateBR(p.data_corte)}</div>}
                         </>
+                      ) : u ? (
+                        <>
+                          <div className="text-xs font-semibold uppercase tracking-wide text-muted">Último pago</div>
+                          <span>R$ {formatDividend(u.valor)}</span> em {formatDateBR(u.data_pagamento)}
+                          <div className="text-xs text-muted">Próximo ainda não anunciado</div>
+                        </>
                       ) : (
-                        <span className="text-muted">Nenhum anunciado</span>
+                        <span className="text-muted">Sem pagamentos recentes</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
