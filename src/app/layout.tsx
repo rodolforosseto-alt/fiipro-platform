@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Bebas_Neue, Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/features/auth/AuthProvider";
+import { RegistrarCampanha } from "@/features/analytics/components/RegistrarCampanha";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, YOUTUBE_URL } from "@/lib/site";
 
 import { BetaBanner }
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
 
   <AuthProvider>
+
+  <RegistrarCampanha />
 
   <Header />
 

@@ -19,7 +19,8 @@ import {
   getRecentImports,
   getRecentFeedbacks,
   getAdminFundos,
-  getResumoUsuarios
+  getResumoUsuarios,
+  getVisitasCampanhas
 }
 from "@/features/admin/services/admin.service";
 
@@ -40,6 +41,9 @@ from "@/features/admin/components/AdminSectionTitle";
 
 import { UsuariosResumo }
 from "@/features/admin/components/UsuariosResumo";
+
+import { CampanhasPanel }
+from "@/features/admin/components/CampanhasPanel";
 
 export default async function DashboardPage(){
 
@@ -68,6 +72,9 @@ await getAdminFundos();
 
 const usuarios =
 await getResumoUsuarios();
+
+const campanhas =
+await getVisitasCampanhas(30);
 
 
 return (
@@ -171,6 +178,18 @@ description="Fundos mais acessados pelos visitantes"
 <MostAccessedFunds
 
 fundos={fundosMaisAcessados}
+
+/>
+
+<CampanhasPanel
+
+campanhas={campanhas.campanhas}
+
+total={campanhas.total}
+
+erro={campanhas.erro}
+
+dias={30}
 
 />
 

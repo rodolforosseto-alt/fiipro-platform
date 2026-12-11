@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/admin-session";
 import { resumirUsuarios, type LinhaFundoUsuario, type ResumoUsuarios, type UsuarioBase } from "@/lib/admin-usuarios";
+import { resumirCampanhas, type LinhaCampanha, type ResumoCampanha } from "@/lib/campanha";
 
 
 export async function getRecentFeedbacks(){
@@ -322,4 +323,30 @@ export async function getResumoUsuarios(): Promise<{ resumo: ResumoUsuarios | nu
     console.error("Erro no resumo de usuários:", e);
     return { resumo: null, erro: e instanceof Error ? e.message : String(e) };
   }
+}
+
+
+/** Visitas por link de campanha (utm) nos últimos `dias` dias. */
+export async function getVisitasCampanhas(dias = 30): Promise<{
+  campanhas: ResumoCampanha[];
+  total: number;
+  erro: string | null;
+}> {
+  await requireAdmin();
+
+  const desde = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await getSupabaseAdmin()
+    .from("acessos_campanhas")
+    .select("utm_source, utm_campaign")
+    .gte("created_at", desde)
+    .limit(10000);
+
+  if (error) {
+    console.error("Erro buscando visitas de campanha:", error);
+    return { campanhas: [], total: 0, erro: "Não foi possível carregar (a tabela acessos_campanhas já foi criada?)." };
+  }
+
+  const linhas = (data ?? []) as LinhaCampanha[];
+  return { campanhas: resumirCampanhas(linhas), total: linhas.length, erro: null };
 }

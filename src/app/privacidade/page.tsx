@@ -40,6 +40,12 @@ export default function PrivacidadePage() {
           e-mail, endereço IP nem qualquer dado que identifique você.
         </li>
         <li>
+          <strong>Origem das visitas por links de divulgação:</strong> quando você chega por um link
+          nosso com parâmetros de campanha (por exemplo, enviado no Instagram), registramos a página,
+          a origem e o nome da campanha, para saber quais conteúdos trazem visitantes. Também não
+          guarda nome, e-mail, endereço IP nem qualquer dado que identifique você.
+        </li>
+        <li>
           <strong>Registros técnicos da hospedagem:</strong> a Vercel, que hospeda o site, mantém por
           pouco tempo registros de acesso (como endereço IP e navegador) para segurança e
           funcionamento do serviço.
