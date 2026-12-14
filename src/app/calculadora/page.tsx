@@ -42,6 +42,11 @@ export default async function CalculadoraPage({
       ? rendaParam
       : undefined;
 
+  // Mantém o modo e a renda quando a pessoa escolhe o fundo na lista.
+  const sufixoLink = modoInicial === "renda"
+    ? `&modo=renda${rendaInicial ? `&renda=${rendaInicial}` : ""}`
+    : "";
+
 
   if (!ticker) {
 
@@ -58,7 +63,7 @@ export default async function CalculadoraPage({
           para realizar a simulação.
         </p>
 
-        <FundSelector />
+        <FundSelector sufixoLink={sufixoLink} />
 
       </div>
 

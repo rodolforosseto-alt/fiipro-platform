@@ -73,3 +73,19 @@ export function ordenarFundos<T extends FundoLista>(fundos: T[], chave: ChaveOrd
     return fator * (va - vb) || a.ticker.localeCompare(b.ticker, "pt-BR");
   });
 }
+
+/**
+ * Busca da calculadora: filtra por ticker ou nome e coloca primeiro quem tem o ticker começando
+ * pelo termo (ex.: "hglg" → HGLG11 antes de fundos com "hglg" no nome). Dentro de cada grupo,
+ * mais cotistas primeiro (os fundos mais conhecidos aparecem antes).
+ */
+export function buscarParaCalculadora<T extends FundoLista>(fundos: T[], termo: string): T[] {
+  const t = normalizar(termo);
+  const porCotistas = ordenarFundos(filtrarFundos(fundos, termo, null), "numero_cotistas", "desc");
+  if (!t) return porCotistas;
+  const comecaPeloTicker = (f: T) => normalizar(f.ticker).startsWith(t);
+  return [
+    ...porCotistas.filter(comecaPeloTicker),
+    ...porCotistas.filter((f) => !comecaPeloTicker(f)),
+  ];
+}
