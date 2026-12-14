@@ -6,8 +6,9 @@ import { formatDecimal, formatDividend } from "@/lib/format";
 
 import { calculateSnowball } from "../services/calculator.service";
 
-import { CalculatorResult } from "../types/calculator";
+import { CalculatorResult, ModoCalculadora } from "../types/calculator";
 
+import { RendaResult } from "./RendaResult";
 import { SnowballResult } from "./SnowballResult";
 
 
@@ -15,6 +16,10 @@ interface Props {
   ticker: string;
   cotacao: number;
   dividendo: number;
+  /** Modo inicial, vindo do endereço (?modo=renda). */
+  modoInicial?: ModoCalculadora;
+  /** Renda desejada inicial, vinda do endereço (?renda=1000). */
+  rendaInicial?: number;
 }
 
 
@@ -45,8 +50,14 @@ export function CalculatorForm({
   ticker,
   cotacao,
   dividendo,
+  modoInicial = "bola",
+  rendaInicial,
 }: Props) {
 
+  const [modo, setModo] = useState<ModoCalculadora>(modoInicial);
+  const [renda, setRenda] = useState(
+    rendaInicial && rendaInicial > 0 ? String(rendaInicial) : "1000"
+  );
   const [quantidade, setQuantidade] = useState("100");
   const [aporte, setAporte] = useState("300");
   const [cotacaoCampo, setCotacaoCampo] = useState(paraCampo(cotacao));
@@ -60,6 +71,8 @@ export function CalculatorForm({
   function handleCalculate() {
     setResult(
       calculateSnowball({
+        modo,
+        rendaDesejada: parseNumero(renda, true),
         quantidade: Math.floor(parseNumero(quantidade, true)),
         aporteMensal: parseNumero(aporte, true),
         cotacao: parseNumero(cotacaoCampo),
@@ -72,10 +85,41 @@ export function CalculatorForm({
 
   const inputClass = "w-full rounded-lg border p-3";
 
+  function trocarModo(novo: ModoCalculadora) {
+    setModo(novo);
+    setResult(null);
+  }
+
+  const abaClass = (ativa: boolean) =>
+    `flex-1 rounded-lg px-4 py-2 text-sm font-semibold ${
+      ativa ? "bg-brand text-white" : "text-gray-600 hover:bg-gray-100"
+    }`;
+
 
   return (
 
     <div>
+
+      <div className="mb-4 flex gap-2 rounded-xl border bg-white p-1" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "bola"}
+          onClick={() => trocarModo("bola")}
+          className={abaClass(modo === "bola")}
+        >
+          Bola de neve
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "renda"}
+          onClick={() => trocarModo("renda")}
+          className={abaClass(modo === "renda")}
+        >
+          Meta de renda
+        </button>
+      </div>
 
       <div className="rounded-xl border bg-white p-6">
 
@@ -108,6 +152,22 @@ export function CalculatorForm({
 
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
+
+          {modo === "renda" && (
+            <div className="md:col-span-2">
+              <label htmlFor="renda" className="mb-2 block font-medium">
+                Quanto você quer receber por mês (R$)
+              </label>
+              <input
+                id="renda"
+                type="text"
+                inputMode="decimal"
+                value={renda}
+                onChange={(event) => setRenda(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+          )}
 
           <div>
             <label htmlFor="quantidade" className="mb-2 block font-medium">
@@ -194,14 +254,16 @@ export function CalculatorForm({
           onClick={handleCalculate}
           className="mt-6 rounded-lg bg-brand px-6 py-3 font-semibold text-white"
         >
-          Calcular minha bola de neve
+          {modo === "renda" ? "Calcular minha meta de renda" : "Calcular minha bola de neve"}
         </button>
 
       </div>
 
 
       {result && (
-        <SnowballResult result={result} />
+        result.modo === "renda"
+          ? <RendaResult result={result} />
+          : <SnowballResult result={result} />
       )}
 
     </div>

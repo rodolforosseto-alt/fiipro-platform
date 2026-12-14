@@ -16,42 +16,15 @@ import { formatDecimal } from "@/lib/format";
 
 import { CalculatorResult } from "../types/calculator";
 
+import { currency, inteiro, mesEstimado, rotuloMes } from "./resultado-utils";
+
 
 interface Props {
   result: CalculatorResult;
 }
 
 
-function currency(value: number) {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
-
-
-function inteiro(value: number) {
-  return value.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
-}
-
-
-/** Mês e ano estimados a partir de hoje: "mar. de 2029". */
-function mesEstimado(meses: number): string {
-  const data = new Date();
-  data.setDate(1);
-  data.setMonth(data.getMonth() + meses);
-  return data.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-}
-
-
-function rotuloMes(mes: number): string {
-  if (mes === 0) return "Hoje";
-  if (mes % 12 === 0) return `${mes / 12}º ano`;
-  return formatarPrazo(mes);
-}
-
-
-function ComparacaoReinvestimento({
+export function ComparacaoReinvestimento({
   reinvestir,
   projecao,
   alternativa,

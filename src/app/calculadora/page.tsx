@@ -19,6 +19,8 @@ interface Props {
 
   searchParams: Promise<{
     fundo?: string;
+    modo?: string;
+    renda?: string;
   }>;
 
 }
@@ -31,6 +33,14 @@ export default async function CalculadoraPage({
   const params = await searchParams;
 
   const ticker = params.fundo;
+
+  // ?modo=renda&renda=1000 abre direto no modo "meta de renda" (links de vídeos e DMs).
+  const modoInicial = params.modo === "renda" ? "renda" : "bola";
+  const rendaParam = Number(params.renda);
+  const rendaInicial =
+    Number.isFinite(rendaParam) && rendaParam > 0 && rendaParam <= 1_000_000
+      ? rendaParam
+      : undefined;
 
 
   if (!ticker) {
@@ -93,8 +103,8 @@ export default async function CalculadoraPage({
 
       <p className="mt-3 text-gray-600">
         Descubra em quanto tempo seus dividendos passam a comprar
-        ao menos uma nova cota por mês, com aportes mensais e
-        reinvestimento.
+        ao menos uma nova cota por mês, ou quanto precisa investir
+        para receber a renda mensal que você quer.
       </p>
 
 
@@ -106,6 +116,8 @@ export default async function CalculadoraPage({
           dividendo={Number(
             fundo.ultimo_dividendo
           )}
+          modoInicial={modoInicial}
+          rendaInicial={rendaInicial}
         />
 
       </div>

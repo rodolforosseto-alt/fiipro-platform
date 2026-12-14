@@ -1,4 +1,5 @@
 // Projeção da "bola de neve": em quanto tempo os dividendos mensais passam a comprar ao menos uma cota por mês.
+// Com `metaCotas`, a mesma projeção responde "em quanto tempo chego a N cotas" (modo meta de renda).
 // Função pura, sem dependências: usada no cliente (calculadora) e nos testes (tests/bola-de-neve.test.ts).
 //
 // Modelo (simplificado, explicado na página):
@@ -18,6 +19,8 @@ export interface EntradaBolaDeNeve {
   dividendo: number;
   reinvestir?: boolean;
   mesesMaximos?: number;
+  /** Meta em cotas. Padrão: o número mágico (cotas para o dividendo do mês comprar uma cota). */
+  metaCotas?: number;
 }
 
 export interface PontoProjecao {
@@ -55,6 +58,12 @@ export function metaBolaDeNeve(cotacao: number, dividendo: number): number {
   return Math.ceil(cotacao / dividendo - 1e-9);
 }
 
+/** Cotas necessárias para receber `renda` por mês com o dividendo informado. 0 quando não dá para calcular. */
+export function cotasParaRenda(renda: number, dividendo: number): number {
+  if (!(renda > 0) || !(dividendo > 0)) return 0;
+  return Math.ceil(renda / dividendo - 1e-9);
+}
+
 export function projetarBolaDeNeve(entrada: EntradaBolaDeNeve): ProjecaoBolaDeNeve | null {
   const cotacao = naoNegativo(entrada.cotacao);
   const dividendo = naoNegativo(entrada.dividendo);
@@ -62,7 +71,10 @@ export function projetarBolaDeNeve(entrada: EntradaBolaDeNeve): ProjecaoBolaDeNe
   const reinvestir = entrada.reinvestir ?? true;
   const limite = entrada.mesesMaximos ?? MESES_MAXIMOS;
 
-  const meta = metaBolaDeNeve(cotacao, dividendo);
+  if (!(cotacao > 0) || !(dividendo > 0)) return null;
+  const meta = entrada.metaCotas !== undefined
+    ? inteiroNaoNegativo(entrada.metaCotas)
+    : metaBolaDeNeve(cotacao, dividendo);
   if (meta === 0) return null;
 
   let cotas = inteiroNaoNegativo(entrada.cotasIniciais);

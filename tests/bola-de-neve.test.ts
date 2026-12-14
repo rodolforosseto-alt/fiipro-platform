@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { formatarPrazo, metaBolaDeNeve, projetarBolaDeNeve } from "../src/lib/bola-de-neve.ts";
+import { cotasParaRenda, formatarPrazo, metaBolaDeNeve, projetarBolaDeNeve } from "../src/lib/bola-de-neve.ts";
 
 test("meta: cotas para o dividendo mensal pagar uma cota", () => {
   assert.equal(metaBolaDeNeve(10, 0.1), 100);
@@ -77,4 +77,32 @@ test("prazo por extenso", () => {
   assert.equal(formatarPrazo(11), "11 meses");
   assert.equal(formatarPrazo(12), "1 ano");
   assert.equal(formatarPrazo(27), "2 anos e 3 meses");
+});
+
+test("cotasParaRenda: R$ 1.000 com MXRF11 a R$ 0,095", () => {
+  assert.equal(cotasParaRenda(1000, 0.095), 10527);
+  assert.equal(cotasParaRenda(100, 0.1), 1000);
+  assert.equal(cotasParaRenda(0, 0.1), 0);
+  assert.equal(cotasParaRenda(1000, 0), 0);
+});
+
+test("metaCotas: projeção até uma quantidade escolhida", () => {
+  // Sem reinvestir, 10 cotas por mês: 250 cotas em 25 meses.
+  const p = projetarBolaDeNeve({ cotasIniciais: 0, aporteMensal: 100, cotacao: 10, dividendo: 0.1, reinvestir: false, metaCotas: 250 })!;
+  assert.equal(p.meta, 250);
+  assert.equal(p.meses, 25);
+  assert.equal(p.final.cotas, 250);
+  assert.ok(Math.abs(p.final.rendaMensal - 25) < 1e-9);
+});
+
+test("metaCotas: quem já tem a renda chega em 0 meses", () => {
+  const p = projetarBolaDeNeve({ cotasIniciais: 1000, aporteMensal: 0, cotacao: 10, dividendo: 0.1, metaCotas: 1000 })!;
+  assert.equal(p.meses, 0);
+});
+
+test("metaCotas: reinvestir chega antes", () => {
+  const base = { cotasIniciais: 0, aporteMensal: 300, cotacao: 8.76, dividendo: 0.095, metaCotas: 10527 };
+  const com = projetarBolaDeNeve({ ...base, reinvestir: true })!;
+  const sem = projetarBolaDeNeve({ ...base, reinvestir: false })!;
+  assert.ok(com.meses !== null && sem.meses !== null && com.meses < sem.meses);
 });
