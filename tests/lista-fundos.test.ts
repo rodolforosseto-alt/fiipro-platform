@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { filtrarFundos, normalizar, ordenarFundos, segmentosDaLista } from "../src/lib/lista-fundos.ts";
+import { buscarParaCalculadora, filtrarFundos, normalizar, ordenarFundos, segmentosDaLista } from "../src/lib/lista-fundos.ts";
 
 const fundos = [
   { ticker: "HGLG11", nome: "CSHG Logística", segmento: "Logística", dy_12m: 9.2, pvp: 0.95, numero_cotistas: 400000 },
@@ -44,4 +44,24 @@ test("ordenação por ticker e sem alterar a original", () => {
   const copia = [...fundos];
   assert.deepEqual(ordenarFundos(fundos, "ticker", "asc").map((f) => f.ticker), ["HGLG11", "KNCR11", "MXRF11", "XPLG11"]);
   assert.deepEqual(fundos, copia);
+});
+
+test("buscarParaCalculadora: sem termo, mais cotistas primeiro", () => {
+  const lista = [
+    { ticker: "KNSC11", nome: "Kinea Securities", numero_cotistas: 100 },
+    { ticker: "MXRF11", nome: "Maxi Renda", numero_cotistas: 1000 },
+    { ticker: "HGLG11", nome: "CSHG Logística", numero_cotistas: 500 },
+  ];
+  assert.deepEqual(buscarParaCalculadora(lista, "").map((f) => f.ticker), ["MXRF11", "HGLG11", "KNSC11"]);
+});
+
+test("buscarParaCalculadora: ticker que começa pelo termo vem antes", () => {
+  const lista = [
+    { ticker: "ABCD11", nome: "Fundo Kinea Parceiro", numero_cotistas: 9000 },
+    { ticker: "KNRI11", nome: "Kinea Renda Imobiliária", numero_cotistas: 500 },
+    { ticker: "KNSC11", nome: "Kinea Securities", numero_cotistas: 800 },
+  ];
+  assert.deepEqual(buscarParaCalculadora(lista, "kn").map((f) => f.ticker), ["KNSC11", "KNRI11"]);
+  assert.deepEqual(buscarParaCalculadora(lista, "kinea").map((f) => f.ticker), ["ABCD11", "KNSC11", "KNRI11"]);
+  assert.deepEqual(buscarParaCalculadora(lista, "zzz"), []);
 });
