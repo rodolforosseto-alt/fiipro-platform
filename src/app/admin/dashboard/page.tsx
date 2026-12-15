@@ -30,6 +30,9 @@ from "@/features/admin/components/ImportHistory";
 import { FundosAtivosPanel }
 from "@/features/admin/components/FundosAtivosPanel";
 
+import { DesativadosElegiveisPanel }
+from "@/features/admin/components/DesativadosElegiveisPanel";
+
 import { FeedbackList }
 from "@/features/admin/components/FeedbackList";
 
@@ -234,6 +237,8 @@ description="Ative ou desative fundos. Fundo desativado some do site e deixa de 
 fundos={fundosAdmin}
 
 />
+
+<DesativadosElegiveisPanel />
 
 </section>
 
